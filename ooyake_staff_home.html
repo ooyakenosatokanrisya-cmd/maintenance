@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#FDF1D6">
+<title>おおやけ スタッフホーム</title>
+<!-- 丸ゴシックの書体。通信できない時は端末の標準の書体で表示されます -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* デザインは「おそうじナビ」と同じ：あたたかい白の地、クリーム色の面、こげ茶の線、強調は黄色1色 */
+:root{color-scheme:light;--bg:#fffdf7;--surface:#fff;--ink:#231815;--muted:#6b615c;--line:#c9c9c9;--accent:#F9BE00;--soft:#FDF1D6;--blue:#1d6fb8;
+--font:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI","Noto Sans JP","Noto Sans Myanmar","Noto Sans Devanagari","Noto Sans Bengali",system-ui,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+html,body{margin:0;padding:0;height:100%}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:18px;line-height:1.6}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+rt{font-size:.5em;font-weight:500}
+[hidden]{display:none!important}
+/* ホーム */
+#home{max-width:640px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top,0px)) 14px 40px}
+.head{background:var(--soft);border:1.5px solid var(--ink);border-radius:20px;padding:14px 16px;text-align:center}
+.head small{display:block;font-size:14px;color:var(--muted);letter-spacing:.04em}
+.head b{display:block;font-size:24px;letter-spacing:.06em;line-height:1.5}
+.head span{display:inline-block;margin-top:6px;background:var(--surface);border:1.5px solid var(--ink);border-radius:999px;padding:0 16px;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
+.ask{font-size:20px;font-weight:700;margin:18px 4px 10px;letter-spacing:.04em;line-height:1.9}
+.tile{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:linear-gradient(100deg,var(--t) 0 92px,#fff 92px);border:2px solid var(--ink);border-radius:22px;padding:16px 14px;margin-bottom:14px;min-height:112px;box-shadow:0 4px 0 var(--ink);transition:transform .1s}
+.tile:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.tile .ic{flex:none;width:64px;height:64px;border-radius:50%;background:#fff;border:1.5px solid var(--ink);display:grid;place-items:center;font-size:34px}
+.tile .tx{flex:1;min-width:0}
+.tile .nm{display:block;font-size:25px;font-weight:700;letter-spacing:.04em;line-height:1.7}
+.tile .sb{display:block;font-size:16px;color:var(--muted);line-height:1.6}
+.tile .jp{display:block;font-size:13.5px;color:var(--muted)}
+.tile .go{flex:none;font-size:26px;font-weight:700}
+.lg{margin-top:22px;border-top:2px dotted var(--line);padding-top:14px}
+.lg p{margin:0 0 8px;font-size:15px;color:var(--muted);font-weight:700}
+.lgs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lgs button{min-height:52px;border:1.5px solid var(--ink);border-radius:999px;background:var(--surface);font-size:17px;font-weight:700;padding:4px 8px}
+.lgs button.on{background:var(--accent)}
+.foot{margin-top:22px;text-align:center;font-size:12px;color:var(--muted);letter-spacing:.08em}
+/* アプリを開いている時 */
+#shell{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg)}
+.bar{flex:none;display:flex;align-items:center;gap:10px;background:var(--ink);color:#fff;padding:calc(6px + env(safe-area-inset-top,0px)) 10px 6px}
+.bar button{flex:none;min-height:44px;background:var(--accent);color:var(--ink);border:1.5px solid #fff;border-radius:999px;padding:0 16px;font-size:17px;font-weight:700;white-space:nowrap}
+.bar b{flex:1;min-width:0;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+#frames{flex:1;position:relative;min-height:0}
+#frames iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="home"></div>
+<div id="shell" hidden>
+  <div class="bar"><button id="back" type="button"></button><b id="cur"></b></div>
+  <div id="frames"></div>
+</div>
+<noscript>JavaScriptを有効にしてください。</noscript>
+<script>
+/* =====================================================================
+ * ここだけ直します：3つのアプリの置き場所（URL）
+ *  ・このホームと同じフォルダに置く時は、ファイル名だけで動きます。
+ *  ・別の場所（別のリポジトリ）にある時は、https:// から始まるURLを入れます。
+ * ===================================================================== */
+const APP_URL = {
+  taicho: 'https://ooyakenosatokanrisya-cmd.github.io/ooyakestaff-app/',            /* 職員 体調チェック */
+  osouji: 'https://ooyakenosatokanrisya-cmd.github.io/maintenance/osouji_navi.html', /* おそうじナビ */
+  tonari: 'https://ooyakenosatokanrisya-cmd.github.io/maintenance/tonarinote.html'   /* となりノート */
+};
+
+/* ===== 言葉（ホームの言葉だけ。アプリの中の言葉は、それぞれのアプリで選びます） ===== */
+const LANGS = [['ja','やさしい にほんご'],['en','English'],['my','မြန်မာ'],['ne','नेपाली'],['bn','বাংলা'],['vi','Tiếng Việt'],['id','Bahasa Indonesia']];
+const T = {
+ ja:{ask:'つかう アプリを <ruby>押<rt>お</rt></ruby>して ください',home:'ホーム',lang:'ことば',d:['<ruby>日<rt>にち</rt></ruby>','<ruby>月<rt>げつ</rt></ruby>','<ruby>火<rt>か</rt></ruby>','<ruby>水<rt>すい</rt></ruby>','<ruby>木<rt>もく</rt></ruby>','<ruby>金<rt>きん</rt></ruby>','<ruby>土<rt>ど</rt></ruby>']},
+ en:{ask:'Tap the app you want to use',home:'Home',lang:'Language',d:['Sun','Mon','Tue','Wed','Thu','Fri','Sat']},
+ my:{ask:'သုံးမည့် အက်ပ်ကို နှိပ်ပါ',home:'ပင်မ',lang:'ဘာသာစကား',d:['တနင်္ဂနွေ','တနင်္လာ','အင်္ဂါ','ဗုဒ္ဓဟူး','ကြာသပတေး','သောကြာ','စနေ']},
+ ne:{ask:'प्रयोग गर्ने एप थिच्नुहोस्',home:'गृह',lang:'भाषा',d:['आइत','सोम','मंगल','बुध','बिही','शुक्र','शनि']},
+ bn:{ask:'যে অ্যাপ ব্যবহার করবেন সেটি চাপুন',home:'হোম',lang:'ভাষা',d:['রবি','সোম','মঙ্গল','বুধ','বৃহস্পতি','শুক্র','শনি']},
+ vi:{ask:'Bấm vào ứng dụng bạn muốn dùng',home:'Trang chủ',lang:'Ngôn ngữ',d:['CN','T2','T3','T4','T5','T6','T7']},
+ id:{ask:'Tekan aplikasi yang ingin dipakai',home:'Beranda',lang:'Bahasa',d:['Min','Sen','Sel','Rab','Kam','Jum','Sab']}
+};
+/* 3つのアプリ。jp は日本語の名前（ふりがな付き）、title はアプリを開いている時に上に出る名前 */
+const APPS = [
+ {k:'taicho',i:'🩺',c:'#dff1e5',title:'体調チェック',jp:'<ruby>体調<rt>たいちょう</rt></ruby>チェック',
+  s:{ja:'きょうの からだの <ruby>調子<rt>ちょうし</rt></ruby>を <ruby>送<rt>おく</rt></ruby>る',en:'Send how you feel today',my:'ယနေ့ ကျန်းမာရေးအခြေအနေကို ပို့ပါ',ne:'आजको शरीरको अवस्था पठाउनुहोस्',bn:'আজকের শরীরের অবস্থা পাঠান',vi:'Gửi tình trạng sức khỏe hôm nay',id:'Kirim kondisi badan hari ini'}},
+ {k:'osouji',i:'🧹',c:'#fbeebd',title:'おそうじナビ',jp:'おそうじナビ',
+  s:{ja:'きょうの そうじを <ruby>見<rt>み</rt></ruby>る・「できた」を <ruby>押<rt>お</rt></ruby>す',en:"See today's cleaning and press Done",my:'ယနေ့ သန့်ရှင်းရေးကို ကြည့်ပြီး "ပြီးပါပြီ" ကို နှိပ်ပါ',ne:'आजको सफाइ हेर्नुहोस्, "सकियो" थिच्नुहोस्',bn:'আজকের পরিষ্কারের কাজ দেখুন, শেষ হলে বোতাম চাপুন',vi:'Xem việc dọn dẹp hôm nay và bấm "Xong"',id:'Lihat tugas bersih-bersih hari ini dan tekan "Selesai"'}},
+ {k:'tonari',i:'📒',c:'#dcecf9',title:'となりノート',jp:'となりノート',
+  s:{ja:'ことば・<ruby>緊急<rt>きんきゅう</rt></ruby>の とき・<ruby>働<rt>はたら</rt></ruby>く <ruby>時間<rt>じかん</rt></ruby>・<ruby>手続<rt>てつづ</rt></ruby>き',en:'Words, emergencies, working hours, paperwork',my:'ဝေါဟာရ၊ အရေးပေါ်အချိန်၊ အလုပ်ချိန်၊ လုပ်ထုံးလုပ်နည်း',ne:'शब्द, आपतकाल, कामको समय, प्रक्रिया',bn:'শব্দ, জরুরি অবস্থা, কাজের সময়, কাগজপত্র',vi:'Từ ngữ, khi khẩn cấp, giờ làm việc, thủ tục',id:'Kata-kata, keadaan darurat, jam kerja, prosedur'}}
+];
+
+/* ===== 保存（ホームの言葉だけを端末に覚えます） ===== */
+const KEY = 'ooyake_staff_home_v1';
+let lang = 'ja', cur = null;
+try{ const v = localStorage.getItem(KEY); if (v && T[v]) lang = v; }catch(e){ /* 保存できない端末でも動きます */ }
+const $ = id => document.getElementById(id);
+const t = k => T[lang][k];
+
+function renderHome(){
+  const now = new Date();
+  document.documentElement.lang = lang;
+  let h = '<div class="head"><small lang="ja">介護老人保健施設 おおやけの里</small><b lang="ja">スタッフ ホーム</b><span>' + (now.getMonth() + 1) + '/' + now.getDate() + '（' + t('d')[now.getDay()] + '）</span></div>';
+  h += '<p class="ask">' + t('ask') + '</p>';
+  h += APPS.map(a => '<button type="button" class="tile" style="--t:' + a.c + '" data-app="' + a.k + '"><span class="ic" aria-hidden="true">' + a.i + '</span><span class="tx"><span class="nm" lang="ja">' + a.jp + '</span><span class="sb">' + a.s[lang] + '</span></span><span class="go" aria-hidden="true">›</span></button>').join('');
+  h += '<div class="lg"><p>🌐 ' + t('lang') + (lang === 'ja' ? ' / Language' : ' / ことば') + '</p><div class="lgs">' + LANGS.map(l => '<button type="button" data-lang="' + l[0] + '" lang="' + l[0] + '" class="' + (l[0] === lang ? 'on' : '') + '">' + l[1] + '</button>').join('') + '</div></div>';
+  h += '<div class="foot" lang="ja">一般社団法人 愛生会</div>';
+  $('home').innerHTML = h;
+  $('back').innerHTML = '🏠 ' + t('home');
+}
+
+/* 開いたアプリは閉じずに残します（入力の途中でホームに戻っても消えません） */
+function show(k){
+  const a = APPS.find(x => x.k === k);
+  cur = a ? k : null;
+  $('home').hidden = !!a;
+  $('shell').hidden = !a;
+  if (!a){ window.scrollTo(0, 0); return; }
+  let f = $('f-' + k);
+  if (!f){
+    f = document.createElement('iframe');
+    f.id = 'f-' + k; f.title = a.title; f.src = APP_URL[k];
+    f.setAttribute('allow', 'clipboard-write; autoplay');
+    $('frames').appendChild(f);
+  }
+  [...$('frames').children].forEach(x => { x.hidden = x !== f; });
+  $('cur').textContent = a.i + ' ' + a.title;
+}
+function openApp(k){ try{ history.pushState({ app: k }, ''); }catch(e){ /* 履歴が使えなくても開きます */ } show(k); }
+function goHome(){ if (history.state && history.state.app) history.back(); else show(null); }
+
+document.addEventListener('click', ev => {
+  const a = ev.target.closest('[data-app]'), l = ev.target.closest('[data-lang]');
+  if (a) openApp(a.dataset.app);
+  else if (l){ lang = l.dataset.lang; try{ localStorage.setItem(KEY, lang); }catch(e){} renderHome(); }
+  else if (ev.target.closest('#back')) goHome();
+});
+/* スマホの「戻る」でホームに戻ります */
+window.addEventListener('popstate', ev => show(ev.state && ev.state.app));
+/* 日付が変わったら、ホームの日付を直します */
+let day = new Date().toDateString();
+function tick(){ const d = new Date().toDateString(); if (d !== day){ day = d; renderHome(); } }
+setInterval(tick, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+
+renderHome();
+if (history.state && history.state.app) show(history.state.app);
+</script>
+</body>
+</html>
