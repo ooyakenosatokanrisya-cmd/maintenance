@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>となりノート</title>
+<meta name="description" content="介護施設で働く留学生のためのスマホ向け支援アプリです。介護用語の辞典、声かけ、記録の文例、緊急時の手順、週28時間の勤務時間管理、在留期限、年末調整とストレスチェックの案内を、日本語・やさしい日本語・英語・ミャンマー語・ベンガル語・ネパール語で見られます。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+Bengali:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Myanmar:wght@400;600&display=swap">
+<style>
+/* Layout: a one-column phone notebook with a shift-sheet strip as its signature element. */
+:root {
+  --bg: #eef3f4; --surface: #ffffff; --sunken: #e2eaec; --ink: #16303a; --muted: #55707a; --line: #cbd8dc;
+  --accent: #0f6470; --accent-ink: #ffffff; --accent-soft: #d6ebed;
+  --ok: #24764a; --ok-soft: #dcefe3; --warn: #8f5a00; --warn-soft: #fbeccb; --bad: #b42b22; --bad-soft: #fbe0dc;
+  --display: "Zen Maru Gothic", "Noto Sans JP", sans-serif;
+  --body: "Noto Sans JP", "Noto Sans Bengali", "Noto Sans Devanagari", "Noto Sans Myanmar", system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1c21; --surface: #18292f; --sunken: #122127; --ink: #e5f0f2; --muted: #9db4bb; --line: #2f464e;
+  --accent: #58c2cd; --accent-ink: #06262b; --accent-soft: #173d44;
+  --ok: #72cf9a; --ok-soft: #173a29; --warn: #f0bd5c; --warn-soft: #3f2f10; --bad: #ff9a8f; --bad-soft: #4a1f1b; color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --bg: #0f1c21; --surface: #18292f; --sunken: #122127; --ink: #e5f0f2; --muted: #9db4bb; --line: #2f464e;
+  --accent: #58c2cd; --accent-ink: #06262b; --accent-soft: #173d44;
+  --ok: #72cf9a; --ok-soft: #173a29; --warn: #f0bd5c; --warn-soft: #3f2f10; --bad: #ff9a8f; --bad-soft: #4a1f1b; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.65 var(--body); padding-top: env(safe-area-inset-top, 0px); padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+h1, h2, h3, p { margin: 0; }
+h2 { font: 700 1.3rem/1.35 var(--display); text-wrap: balance; }
+h3 { font-size: 1rem; font-weight: 700; line-height: 1.45; }
+button, select, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+rt { font-size: .58em; color: var(--muted); }
+/* Easy Japanese adds furigana everywhere, so lines need more room. */
+:root[data-easy] body { line-height: 2; }
+:root[data-easy] h2, :root[data-easy] h3 { line-height: 1.9; }
+:root[data-easy] .sos rt, :root[data-easy] .btn:not(.quiet):not(.ghost) rt, :root[data-easy] .chip[aria-pressed="true"] rt { color: inherit; }
+:root[data-easy] .pill rt, :root[data-easy] .banner rt, :root[data-easy] .say rt { color: inherit; }
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.top-in { max-width: 560px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-block: 8px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.facility { flex: 0 0 100%; font: 700 .95rem/1.3 var(--display); color: var(--ink); letter-spacing: .04em; }
+:root[data-easy] .facility { line-height: 1.9; }
+.brand { font: 700 1.15rem var(--display); color: var(--accent); margin-right: auto; }
+#langSel { width: auto; flex: 1 1 130px; min-height: 38px; }
+.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 6px 10px; font-size: .86rem; min-height: 38px; }
+.chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.wrap { max-width: 560px; margin: 0 auto; display: grid; gap: 16px; padding-block: 16px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap > * { min-width: 0; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 12px; }
+.panel > * { min-width: 0; }
+.muted { color: var(--muted); font-size: .9rem; }
+.small { font-size: .84rem; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.between { justify-content: space-between; }
+.btn { border: 0; background: var(--accent); color: var(--accent-ink); border-radius: 8px; padding: 10px 16px; min-height: 44px; font-weight: 500; }
+.btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+.btn.quiet { background: var(--sunken); color: var(--ink); }
+.btn.mini { min-height: 36px; padding: 4px 10px; font-size: .86rem; }
+.back { justify-self: start; background: none; border: 0; color: var(--accent); padding: 8px 0; font-weight: 500; }
+.sos { display: block; width: 100%; text-align: start; border: 0; border-radius: 10px; background: var(--bad); color: #fff; padding: 14px 16px; }
+.sos strong { display: block; font: 700 1.2rem var(--display); }
+:root[data-easy] .sos strong { line-height: 1.9; }
+.hub { display: grid; gap: 8px; }
+.hub button { display: grid; gap: 2px; width: 100%; text-align: start; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; }
+.hub button strong { font-size: 1.02rem; }
+.pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.pill.ok { background: var(--ok-soft); color: var(--ok); }
+.pill.warn { background: var(--warn-soft); color: var(--warn); }
+.pill.bad { background: var(--bad-soft); color: var(--bad); }
+.pill.none { background: var(--sunken); color: var(--muted); }
+.banner { background: var(--warn-soft); color: var(--warn); border-radius: 8px; padding: 8px 12px; font-size: .86rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.big { font: 700 2rem/1.1 var(--display); font-variant-numeric: tabular-nums; }
+.big small { font-size: 1rem; color: var(--muted); }
+.meter { height: 12px; background: var(--sunken); border-radius: 6px; overflow: hidden; }
+.meter i { display: block; height: 100%; }
+.meter .ok { background: var(--ok); } .meter .warn { background: var(--warn); } .meter .bad { background: var(--bad); }
+/* Shift-sheet strip: 14 days, each column scaled to a 16 hour day. */
+.sheet { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 2px; }
+.day { display: grid; grid-template-rows: 64px auto; gap: 2px; text-align: center; font-size: .62rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.day .bar { background: var(--sunken); border-radius: 3px; display: flex; align-items: flex-end; overflow: hidden; }
+.day .bar i { display: block; width: 100%; background: var(--accent); }
+.day.past .bar i { opacity: .55; }
+.day.today { color: var(--ink); font-weight: 700; }
+.day.today .bar { outline: 2px solid var(--accent); }
+.day.hol .bar { background: var(--warn-soft); }
+.item { border-top: 1px solid var(--line); padding-top: 10px; display: grid; gap: 4px; }
+.item:first-of-type { border-top: 0; padding-top: 0; }
+.jp { font-size: 1.08rem; font-weight: 500; line-height: 1.9; }
+:root[data-easy] .jp { line-height: 2.1; }
+.tr { color: var(--muted); }
+.tabs-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+.tabs-row .chip { flex: none; }
+label.f { display: grid; gap: 4px; font-size: .88rem; color: var(--muted); }
+label.f > * { color: var(--ink); }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+input[type="text"], input[type="search"], input[type="date"], input[type="time"], input[type="number"], select, textarea { width: 100%; max-width: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-height: 44px; }
+textarea { min-height: 96px; }
+.check { display: flex; align-items: center; gap: 8px; min-height: 40px; }
+.check input { width: 22px; height: 22px; flex: none; accent-color: var(--accent); }
+.output { background: var(--sunken); border-radius: 8px; padding: 12px; font-weight: 500; overflow-wrap: anywhere; }
+.tel { font: 700 1.2rem var(--display); user-select: all; font-variant-numeric: tabular-nums; }
+details { border-top: 1px solid var(--line); padding-top: 8px; }
+details:first-of-type { border-top: 0; padding-top: 0; }
+summary { cursor: pointer; font-weight: 500; min-height: 36px; }
+ol.steps { margin: 0; padding-inline-start: 22px; display: grid; gap: 6px; }
+.say { background: var(--bad-soft); color: var(--bad); border-radius: 8px; padding: 8px 12px; }
+.nav { position: fixed; inset: auto 0 0; z-index: 6; background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: max(8px, env(safe-area-inset-left, 0px)); padding-right: max(8px, env(safe-area-inset-right, 0px)); }
+.nav div { max-width: 560px; margin: 0 auto; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.nav button { background: none; border: 0; padding: 10px 2px; min-height: 60px; font-size: .84rem; color: var(--muted); border-top: 3px solid transparent; overflow-wrap: anywhere; }
+.nav button[aria-current="page"] { color: var(--accent); font-weight: 700; border-top-color: var(--accent); }
+.nav button[aria-current="page"] rt { color: inherit; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(84px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--bg); padding: 8px 16px; border-radius: 8px; z-index: 9; }
+table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+th, td { text-align: start; padding: 8px 6px; border-top: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 500; font-size: .8rem; border-top: 0; }
+.scroll { overflow-x: auto; }
+.scroll table { min-width: 460px; }
+.scroll td { white-space: nowrap; }
+.scroll td:first-child { white-space: normal; min-width: 9em; }
+@media (prefers-reduced-motion: no-preference) { .meter i { transition: width .25s; } }
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in" id="top"></div></header>
+<main class="wrap" id="view"></main>
+<nav class="nav"><div id="nav"></div></nav>
+<div class="toast" id="toast" role="status" hidden></div>
+<noscript>JavaScriptを有効にしてください。</noscript>
+<script>
+// Content for Tonari Note. Translated arrays are ordered: [ja, en, my, bn, ne].
+// "日本語" and "やさしい日本語" share the Japanese text; the easy mode adds furigana from TN.YOMI.
+// All translations are drafts and need native-speaker review before real use.
+window.TN = {};
+
+TN.LANGS = [
+  { c: "ja", n: "日本語", h: "ja" },
+  { c: "easy", n: "やさしい日本語", h: "ja" },
+  { c: "en", n: "English", h: "en" },
+  { c: "my", n: "မြန်မာ", h: "my" },
+  { c: "bn", n: "বাংলা", h: "bn" },
+  { c: "ne", n: "नेपाली", h: "ne" }
+];
+
+TN.U = {
+  home: ["ホーム", "Home", "ပင်မ", "হোম", "गृह"],
+  work: ["仕事", "Work", "အလုပ်", "কাজ", "काम"],
+  life: ["生活", "Life", "နေထိုင်မှု", "জীবন", "जीवन"],
+  sample: ["見本のデータを表示しています", "Showing sample data", "နမူနာအချက်အလက်ကို ပြထားသည်", "নমুনা তথ্য দেখানো হচ্ছে", "नमूना डाटा देखाइएको छ"],
+  clearSample: ["見本を消す", "Clear sample", "နမူနာကို ဖျက်ရန်", "নমুনা মুছুন", "नमूना हटाउनुहोस्"],
+  confirmClear: ["本当に消す", "Yes, clear", "ဖျက်မည်", "হ্যাঁ, মুছুন", "हटाउने"],
+  cancel: ["やめる", "Cancel", "မလုပ်တော့ပါ", "বাতিল", "रद्द"],
+  emergency: ["緊急のとき", "In an emergency", "အရေးပေါ်အချိန်", "জরুরি অবস্থায়", "आपतकालमा"],
+  emergencySub: ["何をするか、何と言うか", "What to do and what to say", "ဘာလုပ်ရမလဲ၊ ဘာပြောရမလဲ", "কী করবেন, কী বলবেন", "के गर्ने, के भन्ने"],
+  notices: ["施設からのお知らせ", "Notices from the facility", "ဂေဟာမှ အသိပေးချက်", "প্রতিষ্ঠানের নোটিশ", "संस्थाको सूचना"],
+  noNotice: ["新しいお知らせはありません", "No new notices", "အသိပေးချက်အသစ် မရှိပါ", "নতুন নোটিশ নেই", "नयाँ सूचना छैन"],
+  gotIt: ["読みました", "I have read it", "ဖတ်ပြီးပါပြီ", "পড়েছি", "पढेँ"],
+  hours: ["勤務時間", "Working hours", "အလုပ်ချိန်", "কাজের সময়", "कामको समय"],
+  hoursBusiest: ["いちばん多い7日間", "Busiest 7 days", "အလုပ်အများဆုံး ၇ ရက်", "সবচেয়ে বেশি কাজের ৭ দিন", "सबैभन्दा धेरै कामका ७ दिन"],
+  hoursLeft: ["今日から入れられる時間", "Hours you can still add from today", "ယနေ့မှစ၍ လုပ်နိုင်သေးသော နာရီ", "আজ থেকে আর কত ঘণ্টা কাজ করা যাবে", "आजदेखि थप काम गर्न मिल्ने समय"],
+  statusOk: ["だいじょうぶ", "OK", "အဆင်ပြေသည်", "ঠিক আছে", "ठीक छ"],
+  statusWarn: ["上限に近い", "Near the limit", "ကန့်သတ်ချက်နီးပါး", "সীমার কাছাকাছি", "सीमा नजिक"],
+  statusOver: ["上限を超えています", "Over the limit", "ကန့်သတ်ချက် ကျော်နေသည်", "সীমা ছাড়িয়ে গেছে", "सीमा नाघेको छ"],
+  hoursRule: ["授業がある期間は1週28時間までです。学校の長い休みは1日8時間までです。すべての仕事の時間を合計して、どの7日間でも超えないように計算します。", "During school terms you may work up to 28 hours a week. During long school holidays you may work up to 8 hours a day. The hours of all your jobs are added together, and the app checks that no 7-day period goes over the limit.", "စာသင်ချိန်တွင် တစ်ပတ် ၂၈ နာရီအထိ လုပ်နိုင်သည်။ ကျောင်းပိတ်ရက်ရှည်တွင် တစ်ရက် ၈ နာရီအထိ လုပ်နိုင်သည်။ အလုပ်အားလုံး၏ နာရီကို ပေါင်းပြီး မည်သည့် ၇ ရက်တွင်မဆို မကျော်စေရန် တွက်သည်။", "ক্লাসের সময় সপ্তাহে ২৮ ঘণ্টা পর্যন্ত। স্কুলের দীর্ঘ ছুটিতে দিনে ৮ ঘণ্টা পর্যন্ত। সব কাজের সময় যোগ করে, যেকোনো ৭ দিনে সীমা না ছাড়ানোর হিসাব করা হয়।", "कक्षा चल्ने समयमा हप्तामा २८ घण्टासम्म। विद्यालयको लामो बिदामा दिनमा ८ घण्टासम्म। सबै कामको समय जोडेर, जुनसुकै ७ दिनमा पनि नाघ्न नहुने गरी हिसाब गरिन्छ।"],
+  hoursNote: ["これは目安です。迷ったら学校か入管に確認してください。", "This is only a guide. If you are unsure, check with your school or the immigration office.", "ဤအချက်သည် ခန့်မှန်းတွက်ချက်မှုသာ ဖြစ်သည်။ မသေချာပါက ကျောင်း သို့မဟုတ် လူဝင်မှုကြီးကြပ်ရေးသို့ မေးပါ။", "এটি একটি আনুমানিক হিসাব। সন্দেহ হলে স্কুল বা ইমিগ্রেশনে জিজ্ঞাসা করুন।", "यो अनुमान मात्र हो। शंका भए विद्यालय वा अध्यागमनमा सोध्नुहोस्।"],
+  addShift: ["勤務を追加", "Add a shift", "အလုပ်ချိန် ထည့်ရန်", "কাজ যোগ করুন", "काम थप्नुहोस्"],
+  date: ["日付", "Date", "ရက်စွဲ", "তারিখ", "मिति"],
+  start: ["開始", "Start", "စချိန်", "শুরু", "सुरु"],
+  end: ["終了", "End", "ပြီးချိန်", "শেষ", "अन्त्य"],
+  breakMin: ["休憩（分）", "Break (minutes)", "နားချိန် (မိနစ်)", "বিরতি (মিনিট)", "विश्राम (मिनेट)"],
+  place: ["勤務先", "Workplace", "အလုပ်နေရာ", "কর্মস্থল", "काम गर्ने ठाउँ"],
+  placeCare: ["介護施設", "Care facility", "သက်ကြီးစောင့်ရှောက်ရေးဂေဟာ", "কেয়ার সেন্টার", "हेरचाह केन्द्र"],
+  placeOther: ["ほかのアルバイト", "Other part-time job", "အခြားအချိန်ပိုင်းအလုပ်", "অন্য খণ্ডকালীন কাজ", "अर्को पार्टटाइम"],
+  save: ["保存", "Save", "သိမ်းရန်", "সংরক্ষণ", "सुरक्षित"],
+  remove: ["削除", "Delete", "ဖျက်ရန်", "মুছুন", "हटाउनुहोस्"],
+  recentShifts: ["登録した勤務", "Saved shifts", "မှတ်ထားသော အလုပ်ချိန်", "নিবন্ধিত কাজ", "दर्ता गरिएको काम"],
+  holiday: ["学校の長い休み", "Long school holiday", "ကျောင်းပိတ်ရက်ရှည်", "স্কুলের দীর্ঘ ছুটি", "विद्यालयको लामो बिदा"],
+  holidayHelp: ["学校が決めた期間だけを入れてください。", "Enter only the period set by your school.", "ကျောင်းက သတ်မှတ်သော ကာလကိုသာ ထည့်ပါ။", "শুধু স্কুলের নির্ধারিত সময় লিখুন।", "विद्यालयले तोकेको अवधि मात्र राख्नुहोस्।"],
+  from: ["開始日", "From", "စတင်ရက်", "শুরুর তারিখ", "सुरु मिति"],
+  to: ["終了日", "To", "ပြီးဆုံးရက်", "শেষ তারিখ", "अन्तिम मिति"],
+  card: ["在留カード", "Residence card", "နေထိုင်ခွင့်ကတ်", "রেসিডেন্স কার্ড", "रेसिडेन्स कार्ड"],
+  cardExpiry: ["在留期間の満了日", "Expiry date of your period of stay", "နေထိုင်ခွင့်သက်တမ်းကုန်ရက်", "থাকার মেয়াদ শেষের তারিখ", "बसाइ अवधि सकिने मिति"],
+  daysLeft: ["あと", "Left:", "ကျန်", "বাকি", "बाँकी"],
+  days: ["日", "days", "ရက်", "দিন", "दिन"],
+  cardTip: ["更新の申請は、満了日の約3か月前からできます。早めに学校と相談しましょう。アルバイトの許可も在留期間と一緒に切れます。", "You can apply for renewal from about 3 months before the expiry date. Talk to your school early. Your permission to work part-time ends together with your period of stay.", "သက်တမ်းမကုန်မီ ၃ လခန့်ကတည်းက သက်တမ်းတိုးလျှောက်နိုင်သည်။ စောစီးစွာ ကျောင်းနှင့် တိုင်ပင်ပါ။ အချိန်ပိုင်းအလုပ်ခွင့်လည်း နေထိုင်ခွင့်နှင့်အတူ ကုန်ဆုံးသည်။", "মেয়াদ শেষের প্রায় ৩ মাস আগে থেকে নবায়নের আবেদন করা যায়। আগেভাগে স্কুলের সাথে কথা বলুন। খণ্ডকালীন কাজের অনুমতিও থাকার মেয়াদের সাথে শেষ হয়।", "म्याद सकिनुभन्दा करिब ३ महिनाअघिदेखि नवीकरण आवेदन दिन सकिन्छ। चाँडै विद्यालयसँग कुरा गर्नुहोस्। पार्टटाइम अनुमति पनि बसाइ अवधिसँगै सकिन्छ।"],
+  words: ["ことば辞典", "Word dictionary", "ဝေါဟာရအဘိဓာန်", "শব্দকোষ", "शब्दकोश"],
+  wordsSub: ["介護の用語を調べる", "Look up care terms", "စောင့်ရှောက်မှုဝေါဟာရ ရှာရန်", "কেয়ার পরিভাষা খুঁজুন", "हेरचाहका शब्द खोज्नुहोस्"],
+  phrases: ["声かけ", "What to say to residents", "စကားပြောပုံ", "কথা বলার বাক্য", "बोल्ने वाक्य"],
+  phrasesSub: ["利用者さんへのていねいな言い方", "Polite ways to speak to residents", "အသက်ကြီးသူများအား ယဉ်ကျေးစွာပြောပုံ", "ব্যবহারকারীদের সাথে ভদ্রভাবে বলা", "प्रयोगकर्तासँग नम्र रूपमा बोल्ने"],
+  record: ["記録メーカー", "Record maker", "မှတ်တမ်းရေးကိရိယာ", "রেকর্ড তৈরি", "रेकर्ड बनाउने"],
+  recordSub: ["選ぶだけで介護記録の文を作る", "Make a care record sentence just by choosing", "ရွေးရုံဖြင့် မှတ်တမ်းစာကြောင်း ရေးပေးသည်", "বেছে নিলেই রেকর্ডের বাক্য তৈরি", "छानेर रेकर्डको वाक्य बनाउने"],
+  dialect: ["方言", "Dialect", "ဒေသိယစကား", "আঞ্চলিক ভাষা", "स्थानीय बोली"],
+  dialectSub: ["利用者さんの言葉の意味", "What residents' words mean", "အသက်ကြီးသူများ၏ စကားအဓိပ္ပာယ်", "ব্যবহারকারীদের কথার অর্থ", "प्रयोगकर्ताको बोलीको अर्थ"],
+  careLife: ["介護の現場で困ったら", "When you have trouble at work", "စောင့်ရှောက်မှုလုပ်ငန်းတွင် အခက်အခဲရှိလျှင်", "কেয়ারের কাজে সমস্যা হলে", "हेरचाहको काममा समस्या परेमा"],
+  careLifeSub: ["暴言、セクハラ、看取り、宗教など", "Abusive words, sexual harassment, end-of-life care, religion", "ဆဲဆိုခြင်း၊ လိင်ပိုင်းနှောင့်ယှက်ခြင်း၊ သေဆုံးခြင်း၊ ဘာသာရေး", "গালি, হয়রানি, মৃত্যু, ধর্ম ইত্যাদি", "गाली, यौन दुर्व्यवहार, मृत्यु, धर्म आदि"],
+  search: ["ことばをさがす", "Search for a word", "စကားလုံးရှာရန်", "শব্দ খুঁজুন", "शब्द खोज्नुहोस्"],
+  noResult: ["見つかりません。職員に聞いてみましょう。", "Not found. Please ask a staff member.", "မတွေ့ပါ။ ဝန်ထမ်းကို မေးပါ။", "পাওয়া যায়নি। কর্মীকে জিজ্ঞাসা করুন।", "भेटिएन। कर्मचारीलाई सोध्नुहोस्।"],
+  listen: ["聞く", "Listen", "နားထောင်ရန်", "শুনুন", "सुन्नुहोस्"],
+  copy: ["コピー", "Copy", "ကူးယူရန်", "কপি", "कपी"],
+  copied: ["コピーしました", "Copied", "ကူးယူပြီးပါပြီ", "কপি হয়েছে", "कपी भयो"],
+  say: ["こう言う", "Say this", "ဤသို့ပြောပါ", "এভাবে বলুন", "यसरी भन्नुहोस्"],
+  facilityRule: ["施設の手順がある場合は、施設の手順を優先してください。", "If the facility has its own procedure, follow that first.", "ဂေဟာ၏ လုပ်ထုံးလုပ်နည်းရှိပါက ၎င်းကို ဦးစားပေးပါ။", "প্রতিষ্ঠানের নিজস্ব নিয়ম থাকলে সেটি আগে মানুন।", "संस्थाको आफ्नै प्रक्रिया भए त्यसैलाई प्राथमिकता दिनुहोस्।"],
+  contacts: ["施設の連絡先", "Facility contacts", "ဂေဟာ ဆက်သွယ်ရန်", "প্রতিষ্ঠানের যোগাযোগ", "संस्थाको सम्पर्क"],
+  privacyTip: ["利用者さんの本当の名前は入れないでください。", "Do not enter the resident's real name.", "အသက်ကြီးသူ၏ နာမည်အရင်းကို မထည့်ပါနှင့်။", "ব্যবহারকারীর আসল নাম লিখবেন না।", "प्रयोगकर्ताको वास्तविक नाम नलेख्नुहोस्।"],
+  factTip: ["見たことを書きます。「たぶん」は書きません。", "Write what you saw. Do not write guesses.", "မြင်တာကိုသာ ရေးပါ။ ခန့်မှန်းချက် မရေးပါနှင့်။", "যা দেখেছেন তাই লিখুন। অনুমান লিখবেন না।", "देखेको कुरा लेख्नुहोस्। अनुमान नलेख्नुहोस्।"],
+  recMeal: ["食事", "Meal", "အစားအသောက်", "খাবার", "खाना"],
+  recToilet: ["排泄", "Toileting", "အညစ်အကြေးစွန့်ခြင်း", "মলমূত্র ত্যাগ", "दिसापिसाब"],
+  recMood: ["様子", "Condition", "အခြေအနေ", "অবস্থা", "अवस्था"],
+  recFall: ["転倒", "Fall", "လဲကျခြင်း", "পড়ে যাওয়া", "लड्नु"],
+  time: ["時刻", "Time", "အချိန်", "সময়", "समय"],
+  mealType: ["食事の種類", "Type of meal", "အစားအစာအမျိုးအစား", "খাবারের ধরন", "खानाको प्रकार"],
+  mainDish: ["主食", "Staple food (rice etc.)", "ထမင်း/အဓိကအစာ", "প্রধান খাবার", "मुख्य खाना"],
+  sideDish: ["副食", "Side dishes", "ဟင်း", "পার্শ্ব খাবার", "तरकारी"],
+  water: ["水分（ml）", "Fluids (ml)", "ရေ (ml)", "পানি (ml)", "पानी (ml)"],
+  choke: ["ムセがあった", "Choked or coughed while eating", "သီးသည်", "কাশি হয়েছে (গলায় আটকেছে)", "सर्किने खोकी आयो"],
+  kind: ["種類", "Type", "အမျိုးအစား", "ধরন", "प्रकार"],
+  amount: ["量", "Amount", "ပမာဏ", "পরিমাণ", "मात्रा"],
+  state: ["様子", "Condition", "အခြေအနေ", "অবস্থা", "अवस्था"],
+  placeWhere: ["場所", "Place", "နေရာ", "স্থান", "ठाउँ"],
+  injury: ["けが", "Injury", "ဒဏ်ရာ", "আঘাত", "चोट"],
+  reportTo: ["報告した人", "Reported to", "သတင်းပို့သူ", "যাকে জানিয়েছেন", "खबर गरेको व्यक्ति"],
+  result: ["できた文", "Finished sentence", "ရရှိသောစာကြောင်း", "তৈরি বাক্য", "बनेको वाक्य"],
+  procedures: ["手続きチェック", "Procedure checklist", "လုပ်ထုံးလုပ်နည်းစစ်ဆေးရန်", "কাগজপত্রের তালিকা", "प्रक्रिया जाँच"],
+  dailyLife: ["暮らしの知識", "Tips for daily life", "နေ့စဉ်ဘဝဗဟုသုတ", "দৈনন্দিন জীবনের তথ্য", "दैनिक जीवनको जानकारी"],
+  localNote: ["市区町村によってちがいます。役所で確認してください。", "Rules differ by city. Please check at your city office.", "မြို့နယ်အလိုက် ကွာခြားသည်။ မြို့တော်ရုံးတွင် မေးပါ။", "এলাকাভেদে আলাদা। সিটি অফিসে জিজ্ঞাসা করুন।", "नगरपालिका अनुसार फरक हुन्छ। कार्यालयमा सोध्नुहोस्।"],
+  share: ["職員に見せる情報", "Information shown to staff", "ဝန်ထမ်းကို ပြမည့်အချက်", "কর্মীদের যা দেখাবেন", "कर्मचारीलाई देखाउने जानकारी"],
+  shareHours: ["勤務時間", "Working hours", "အလုပ်ချိန်", "কাজের সময়", "कामको समय"],
+  shareCard: ["在留期間の満了日", "Expiry date of your period of stay", "နေထိုင်ခွင့်သက်တမ်း", "থাকার মেয়াদ", "बसाइ अवधि"]
+};
+
+TN.WORDCATS = {
+  care: ["介助", "Assistance", "ပြုစုစောင့်ရှောက်မှု", "সহায়তা", "सहयोग"],
+  body: ["体の状態", "Body condition", "ကိုယ်ခန္ဓာအခြေအနေ", "শরীরের অবস্থা", "शरीरको अवस्था"],
+  rec: ["記録・申し送り", "Records and handover", "မှတ်တမ်းနှင့် လွှဲပြောင်းခြင်း", "রেকর্ড ও হস্তান্তর", "रेकर्ड र हस्तान्तरण"],
+  tax: ["税金", "Tax", "အခွန်", "কর", "कर"]
+};
+
+// [term, easy Japanese, en, my, bn, ne, category]
+TN.WORDS = [
+  ["介助{かいじょ}", "てつだうこと", "assistance; helping", "ကူညီပြုစုခြင်း", "সহায়তা করা", "सहयोग गर्नु", "care"],
+  ["移乗{いじょう}", "ベッドから車いすなどへ移ること", "transfer (from bed to wheelchair etc.)", "ကုတင်မှ ဘီးတပ်ကုလားထိုင်သို့ ရွှေ့ခြင်း", "বিছানা থেকে হুইলচেয়ারে সরানো", "ओछ्यानबाट ह्विलचियरमा सार्नु", "care"],
+  ["体位変換{たいいへんかん}", "ねている体の向きを変えること", "repositioning (changing the lying position)", "အိပ်နေသူ၏ ကိုယ်အနေအထား ပြောင်းပေးခြင်း", "শোয়া শরীরের দিক বদলানো", "सुतेको शरीरको दिशा फेर्नु", "care"],
+  ["清拭{せいしき}", "体をタオルでふくこと", "bed bath (wiping the body with a towel)", "တဘက်ဖြင့် ကိုယ်သုတ်ပေးခြင်း", "তোয়ালে দিয়ে শরীর মোছা", "तौलियाले शरीर पुछ्नु", "care"],
+  ["口腔{こうくう}ケア", "口の中をきれいにすること", "oral care", "ပါးစပ်သန့်ရှင်းရေး", "মুখের ভেতর পরিষ্কার করা", "मुखभित्र सफा गर्नु", "care"],
+  ["排泄{はいせつ}", "尿{にょう}や便{べん}を出すこと", "toileting (passing urine or stool)", "ကျင်ငယ်ကျင်ကြီးစွန့်ခြင်း", "প্রস্রাব-পায়খানা করা", "दिसापिसाब गर्नु", "care"],
+  ["看取{みと}り", "人生の最後までそばで支えること", "end-of-life care", "ဘဝနောက်ဆုံးအထိ အနားမှ စောင့်ရှောက်ခြင်း", "জীবনের শেষ পর্যন্ত পাশে থাকা", "जीवनको अन्तिमसम्म साथ दिनु", "care"],
+  ["嚥下{えんげ}", "飲みこむこと", "swallowing", "မျိုချခြင်း", "গিলে ফেলা", "निल्नु", "body"],
+  ["誤嚥{ごえん}", "食べ物や水が気管に入ること", "aspiration (food or water entering the airway)", "အစာ သို့မဟုတ် ရေ လေပြွန်ထဲဝင်ခြင်း", "খাবার বা পানি শ্বাসনালিতে ঢোকা", "खाना वा पानी श्वासनलीमा जानु", "body"],
+  ["褥瘡{じょくそう}", "ねたままでできる皮ふの傷（床ずれ）", "pressure ulcer (bedsore)", "အိပ်ရာနာ", "শয্যাক্ষত", "ओछ्यानको घाउ", "body"],
+  ["失禁{しっきん}", "がまんできず、尿{にょう}や便{べん}が出ること", "incontinence", "ကျင်ငယ်ကျင်ကြီး မထိန်းနိုင်ခြင်း", "প্রস্রাব বা পায়খানা ধরে রাখতে না পারা", "दिसापिसाब रोक्न नसक्नु", "body"],
+  ["便秘{べんぴ}", "便{べん}が出にくいこと", "constipation", "ဝမ်းချုပ်ခြင်း", "কোষ্ঠকাঠিন্য", "कब्जियत", "body"],
+  ["発熱{はつねつ}", "熱が出ること", "fever", "ဖျားခြင်း", "জ্বর আসা", "ज्वरो आउनु", "body"],
+  ["浮腫{ふしゅ}", "むくみ。足や手がはれること", "edema (swelling)", "ရောင်ခြင်း", "ফোলা", "सुन्निनु", "body"],
+  ["麻痺{まひ}", "体が動かない、感じないこと", "paralysis", "လေဖြတ်ခြင်း/ထုံကျင်ခြင်း", "অবশ হওয়া, পক্ষাঘাত", "पक्षघात, नचल्ने अवस्था", "body"],
+  ["拘縮{こうしゅく}", "関節がかたくなること", "contracture (stiff joints)", "အဆစ်များ တောင့်တင်းခြင်း", "জয়েন্ট শক্ত হয়ে যাওয়া", "जोर्नी कडा हुनु", "body"],
+  ["認知症{にんちしょう}", "記憶や判断がむずかしくなる病気", "dementia", "မှတ်ဉာဏ်ချို့ယွင်းရောဂါ", "ডিমেনশিয়া", "डिमेन्सिया", "body"],
+  ["傾眠{けいみん}", "うとうと眠っている状態", "drowsiness (dozing)", "ငိုက်မျဉ်းနေခြင်း", "তন্দ্রাচ্ছন্ন অবস্থা", "निद्रा लागेको अवस्था", "body"],
+  ["バイタル", "体温、血圧、脈など", "vital signs (temperature, blood pressure, pulse)", "ကိုယ်အပူချိန်၊ သွေးပေါင်၊ သွေးခုန်နှုန်း", "তাপমাত্রা, রক্তচাপ, নাড়ি ইত্যাদি", "तापक्रम, रक्तचाप, नाडी आदि", "body"],
+  ["申{もう}し送{おく}り", "次の勤務の人に大事なことを伝えること", "handover to the next shift", "နောက်အဆိုင်းသို့ အရေးကြီးအချက် လွှဲပြောင်းပြောကြားခြင်း", "পরের শিফটকে জরুরি কথা জানানো", "अर्को सिफ्टलाई महत्त्वपूर्ण कुरा भन्नु", "rec"],
+  ["摂取{せっしゅ}", "食べること、飲むこと", "intake (eating and drinking)", "စားသောက်ခြင်း", "খাওয়া ও পান করা", "खानु र पिउनु", "rec"],
+  ["ヒヤリハット", "事故になりそうだったこと", "near miss", "မတော်တဆမှု ဖြစ်လုနီးပါး အဖြစ်အပျက်", "দুর্ঘটনার কাছাকাছি ঘটনা", "दुर्घटना हुन लागेको घटना", "rec"],
+  ["ナースコール", "利用者が職員をよぶボタン", "nurse call button", "ဝန်ထမ်းခေါ်သည့် ခလုတ်", "কর্মী ডাকার বোতাম", "कर्मचारी बोलाउने बटन", "rec"],
+  ["様子{ようす}を見{み}る", "すぐ何かせず、変化がないか注意して見ること", "to keep watching for changes", "အပြောင်းအလဲရှိမရှိ စောင့်ကြည့်ခြင်း", "নজর রাখা", "ध्यान दिएर हेर्दै बस्नु", "rec"],
+  ["年末調整{ねんまつちょうせい}", "12月に1年の税金を計算しなおすこと", "year-end tax adjustment", "နှစ်ကုန်တွင် အခွန်ကို ပြန်တွက်ခြင်း", "বছর শেষে করের পুনঃহিসাব", "वर्षान्त कर मिलान", "tax"],
+  ["源泉徴収{げんせんちょうしゅう}", "給料から先に税金を引くこと", "withholding tax (tax taken from pay in advance)", "လစာမှ အခွန်ကို ကြိုဖြတ်ခြင်း", "বেতন থেকে আগাম কর কাটা", "तलबबाट अग्रिम कर कट्टी", "tax"],
+  ["源泉徴収票{げんせんちょうしゅうひょう}", "1年の給料と、引かれた税金が書いてある紙", "withholding slip (shows yearly pay and tax taken)", "တစ်နှစ်လစာနှင့် ဖြတ်ထားသောအခွန်ကို ဖော်ပြသည့်စာရွက်", "বছরের বেতন ও কাটা করের সনদ", "वर्षभरको तलब र काटिएको कर देखाउने कागज", "tax"],
+  ["扶養{ふよう}", "家族の生活を支えること", "supporting dependents", "မိသားစုကို ထောက်ပံ့ခြင်း", "পরিবারের ভরণপোষণ করা", "परिवारको पालनपोषण", "tax"],
+  ["控除{こうじょ}", "税金の計算で、金額を差し引くこと", "deduction", "အခွန်တွက်ရာတွင် နုတ်ပေးခြင်း", "কর হিসাবে ছাড় বা বাদ দেওয়া", "कर गणनामा घटाउनु", "tax"],
+  ["確定申告{かくていしんこく}", "自分で税務署に1年の所得を申告すること", "final tax return (filed by yourself)", "ကိုယ်တိုင် အခွန်ရုံးသို့ နှစ်စဉ်ဝင်ငွေ ကြေညာခြင်း", "নিজে কর অফিসে বার্ষিক আয় ঘোষণা", "आफैँ कर कार्यालयमा वार्षिक आय विवरण बुझाउनु", "tax"],
+  ["税務署{ぜいむしょ}", "国の税金をあつかう役所", "tax office", "အခွန်ရုံး", "কর অফিস", "कर कार्यालय", "tax"],
+  ["給与{きゅうよ}", "給料", "salary; pay", "လစာ", "বেতন", "तलब", "tax"]
+];
+
+TN.SCENES = {
+  meal: ["食事", "Meals", "အစားအသောက်", "খাবার", "खाना"],
+  bath: ["入浴", "Bathing", "ရေချိုးခြင်း", "গোসল", "नुहाइ"],
+  toilet: ["トイレ", "Toilet", "အိမ်သာ", "টয়লেট", "शौचालय"],
+  move: ["移動", "Moving", "ရွှေ့ပြောင်းခြင်း", "চলাফেরা", "हिँडडुल"],
+  dementia: ["認知症の方へ", "For people with dementia", "မှတ်ဉာဏ်ချို့ယွင်းသူများအတွက်", "ডিমেনশিয়া আক্রান্তদের সাথে", "डिमेन्सिया भएकालाई"]
+};
+
+// [Japanese, en, my, bn, ne, scene]
+TN.PHRASES = [
+  ["お食事{しょくじ}の時間{じかん}です。食堂{しょくどう}へ行{い}きましょうか。", "It is time for your meal. Shall we go to the dining room?", "ထမင်းစားချိန်ရောက်ပါပြီ။ စားခန်းသို့ သွားကြမလား။", "খাবারের সময় হয়েছে। ডাইনিংয়ে যাবেন?", "खाना खाने समय भयो। भोजन कक्षमा जाऊँ?", "meal"],
+  ["ゆっくり召{め}し上{あ}がってください。", "Please take your time eating.", "ဖြည်းဖြည်းသုံးဆောင်ပါ။", "ধীরে ধীরে খান।", "बिस्तारै खानुहोस्।", "meal"],
+  ["お風呂{ふろ}の準備{じゅんび}ができました。入{はい}りませんか。", "The bath is ready. Would you like to take a bath?", "ရေချိုးရန် အဆင်သင့်ပါပြီ။ ချိုးမလား။", "গোসলের ব্যবস্থা হয়েছে। করবেন?", "नुहाउने तयारी भयो। नुहाउनुहुन्छ?", "bath"],
+  ["お湯{ゆ}の温度{おんど}はいかがですか。", "How is the water temperature?", "ရေအပူချိန် အဆင်ပြေပါသလား။", "পানির তাপমাত্রা ঠিক আছে?", "पानीको तापक्रम कस्तो छ?", "bath"],
+  ["お手洗{てあら}いは大丈夫{だいじょうぶ}ですか。", "Do you need to use the toilet?", "အိမ်သာသွားရန် လိုပါသလား။", "টয়লেটে যাবেন কি?", "शौचालय जानु पर्छ?", "toilet"],
+  ["外{そと}で待{ま}っていますね。終{お}わったら呼{よ}んでください。", "I will wait outside. Please call me when you finish.", "အပြင်မှာ စောင့်နေပါမယ်။ ပြီးရင် ခေါ်ပါ။", "আমি বাইরে অপেক্ষা করছি। শেষ হলে ডাকুন।", "म बाहिर पर्खिन्छु। सकिएपछि बोलाउनुहोस्।", "toilet"],
+  ["今{いま}から車{くるま}いすに移{うつ}ります。いいですか。", "We will move to the wheelchair now. Is that all right?", "ယခု ဘီးတပ်ကုလားထိုင်သို့ ရွှေ့ပါမည်။ ရပါသလား။", "এখন হুইলচেয়ারে সরাবো। ঠিক আছে?", "अब ह्विलचियरमा सार्छु। हुन्छ?", "move"],
+  ["いち、に、の、さんで立{た}ちましょう。", "Let's stand up on the count of one, two, three.", "တစ်၊ နှစ်၊ သုံး ဆိုရင် ထရပ်ကြမယ်။", "এক, দুই, তিন বলে দাঁড়াই।", "एक, दुई, तीन भनेर उठौँ।", "move"],
+  ["そうなんですね。お話{はなし}を聞{き}かせてください。", "I see. Please tell me about it.", "ဟုတ်လား။ ပြောပြပါဦး။", "তাই নাকি। আমাকে বলুন।", "हो र। मलाई भन्नुहोस्।", "dementia"],
+  ["一緒{いっしょ}にさがしましょう。", "Let's look for it together.", "အတူတူ ရှာကြရအောင်။", "চলুন একসাথে খুঁজি।", "सँगै खोजौँ।", "dementia"]
+];
+
+// [word, region, meaning in easy Japanese, en, my, bn, ne]
+TN.DIALECTS = [
+  ["こわい", "北海道{ほっかいどう}・東北{とうほく}", "つかれた（「怖い」ではない）", "tired (not \"scared\")", "ပင်ပန်းသည် (ကြောက်သည်မဟုတ်)", "ক্লান্ত (ভয় নয়)", "थाकेँ (डर होइन)"],
+  ["えらい", "東海{とうかい}・関西{かんさい}など", "体がつらい、しんどい", "feeling unwell or worn out", "ပင်ပန်းသည်၊ မကောင်းဖြစ်သည်", "শরীর খারাপ, কষ্ট", "शरीर गाह्रो छ"],
+  ["しんどい", "関西{かんさい}・西日本{にしにほん}", "体がつらい、つかれた", "tired; having a hard time", "ပင်ပန်းသည်", "ক্লান্ত, কষ্ট", "थकित, गाह्रो"],
+  ["なおす", "関西{かんさい}・九州{きゅうしゅう}", "かたづける（「修理」ではない）", "to put away (not \"to repair\")", "သိမ်းဆည်းသည် (ပြင်သည်မဟုတ်)", "গুছিয়ে রাখা (মেরামত নয়)", "ठाउँमा राख्नु (मर्मत होइन)"],
+  ["ほかす", "関西{かんさい}", "すてる", "to throw away", "လွှင့်ပစ်သည်", "ফেলে দেওয়া", "फाल्नु"],
+  ["なげる", "北海道{ほっかいどう}・東北{とうほく}", "すてる（「投げる」ではない）", "to throw away rubbish (not \"to throw\")", "လွှင့်ပစ်သည် (ပစ်ပေါက်သည်မဟုတ်)", "ফেলে দেওয়া (ছোড়া নয়)", "फाल्नु (हुत्याउनु होइन)"],
+  ["はよ", "西日本{にしにほん}など", "はやく", "quickly", "မြန်မြန်", "তাড়াতাড়ি", "छिटो"],
+  ["あかん", "関西{かんさい}", "だめ", "no good; not allowed", "မရဘူး", "হবে না", "हुँदैन"],
+  ["めんこい", "北海道{ほっかいどう}・東北{とうほく}", "かわいい", "cute", "ချစ်စရာကောင်းသည်", "সুন্দর, মিষ্টি", "प्यारो"],
+  ["はばかり", "各地{かくち}の高齢者{こうれいしゃ}", "トイレ", "toilet", "အိမ်သာ", "টয়লেট", "शौचालय"]
+];
+
+// Each step is one translated array; "say" is what to shout or tell staff in Japanese.
+TN.EMERGENCY = [
+  { k: "fall",
+    t: ["転んだ、倒れている", "Fell down or is lying on the floor", "လဲကျနေသည်", "পড়ে গেছেন", "लडेको छ"],
+    s: [
+      ["動かしません。そばにいます。", "Do not move the person. Stay beside them.", "မရွှေ့ပါနှင့်။ အနားမှာနေပါ။", "নড়াবেন না। পাশে থাকুন।", "नचलाउनुहोस्। छेउमै बस्नुहोस्।"],
+      ["大きな声で職員を呼びます。ナースコールも押します。", "Call staff in a loud voice. Press the nurse call button too.", "ဝန်ထမ်းကို အသံကျယ်ကျယ်ခေါ်ပါ။ ခေါ်ခလုတ်ကိုလည်း နှိပ်ပါ။", "জোরে কর্মীকে ডাকুন। নার্স কলও চাপুন।", "ठूलो स्वरले कर्मचारी बोलाउनुहोस्। नर्स कल पनि थिच्नुहोस्।"],
+      ["見たことをそのまま伝えます。", "Tell them exactly what you saw.", "မြင်တာကို အတိုင်းပြောပါ။", "যা দেখেছেন তাই বলুন।", "देखेको कुरा जस्ताको तस्तै भन्नुहोस्।"]
+    ], say: "転{ころ}んでいます！来{き}てください！" },
+  { k: "choke",
+    t: ["のどに詰まった、ムセが止まらない", "Food is stuck in the throat, or coughing does not stop", "လည်ချောင်းတွင် အစာတစ်နေသည်", "গলায় আটকে গেছে", "घाँटीमा अड्कियो"],
+    s: [
+      ["食事を止めます。", "Stop the meal.", "အစာကျွေးခြင်းကို ရပ်ပါ။", "খাওয়া বন্ধ করুন।", "खाना खुवाउन रोक्नुहोस्।"],
+      ["すぐ看護師を呼びます。", "Call a nurse right away.", "သူနာပြုကို ချက်ချင်းခေါ်ပါ။", "সাথে সাথে নার্সকে ডাকুন।", "तुरुन्त नर्स बोलाउनुहोस्।"],
+      ["そばを離れません。", "Do not leave the person.", "အနားမှ မခွာပါနှင့်။", "পাশ ছেড়ে যাবেন না।", "छेउ नछोड्नुहोस्।"]
+    ], say: "のどに詰{つ}まっています！看護師{かんごし}さん、来{き}てください！" },
+  { k: "faint",
+    t: ["呼んでも返事がない", "No answer when you call them", "ခေါ်၍ မထူးပါ", "ডাকলে সাড়া দিচ্ছেন না", "बोलाउँदा जवाफ छैन"],
+    s: [
+      ["大きな声で人を呼びます。", "Call for people in a loud voice.", "လူကို အသံကျယ်ကျယ်ခေါ်ပါ။", "জোরে মানুষ ডাকুন।", "ठूलो स्वरले मानिस बोलाउनुहोस्।"],
+      ["看護師かリーダーの指示で動きます。", "Act as the nurse or leader tells you.", "သူနာပြု သို့မဟုတ် ခေါင်းဆောင်၏ ညွှန်ကြားချက်အတိုင်း လုပ်ပါ။", "নার্স বা লিডারের নির্দেশে কাজ করুন।", "नर्स वा लिडरको निर्देशनमा काम गर्नुहोस्।"],
+      ["一人のときは119番に電話します。", "If you are alone, call 119.", "တစ်ယောက်တည်းဆိုလျှင် ၁၁၉ သို့ ဖုန်းခေါ်ပါ။", "একা থাকলে ১১৯ নম্বরে ফোন করুন।", "एक्लै हुँदा ११९ मा फोन गर्नुहोस्।"]
+    ], say: "返事{へんじ}がありません！すぐ来{き}てください！" },
+  { k: "lost",
+    t: ["利用者さんが見つからない", "A resident cannot be found", "အသက်ကြီးသူကို ရှာမတွေ့ပါ", "ব্যবহারকারীকে পাওয়া যাচ্ছে না", "प्रयोगकर्ता भेटिएन"],
+    s: [
+      ["すぐリーダーに伝えます。", "Tell the leader right away.", "ခေါင်းဆောင်ကို ချက်ချင်းပြောပါ။", "সাথে সাথে লিডারকে জানান।", "तुरुन्त लिडरलाई भन्नुहोस्।"],
+      ["最後に見た時間と場所を伝えます。", "Tell them the time and place you last saw the person.", "နောက်ဆုံးမြင်ခဲ့သော အချိန်နှင့် နေရာကို ပြောပါ။", "শেষবার দেখার সময় ও স্থান বলুন।", "अन्तिम पटक देखेको समय र ठाउँ भन्नुहोस्।"],
+      ["施設の中と出口を確認します。", "Check inside the facility and the exits.", "အဆောက်အအုံအတွင်းနှင့် ထွက်ပေါက်များကို စစ်ဆေးပါ။", "ভবনের ভেতর ও বের হওয়ার পথ দেখুন।", "भवनभित्र र निकास जाँच्नुहोस्।"]
+    ], say: "利用者{りようしゃ}さんが見{み}つかりません！" },
+  { k: "fire",
+    t: ["地震、火事", "Earthquake or fire", "ငလျင်၊ မီးလောင်မှု", "ভূমিকম্প, আগুন", "भूकम्प, आगलागी"],
+    s: [
+      ["自分の安全を守ります。", "Protect your own safety.", "ကိုယ့်ဘေးကင်းရေးကို ကာကွယ်ပါ။", "নিজের নিরাপত্তা নিশ্চিত করুন।", "आफ्नो सुरक्षा गर्नुहोस्।"],
+      ["大きな声で周りに知らせます。", "Tell the people around you in a loud voice.", "ပတ်ဝန်းကျင်ကို အသံကျယ်ကျယ် အသိပေးပါ။", "জোরে চারপাশে জানান।", "ठूलो स्वरले वरपर जानकारी दिनुहोस्।"],
+      ["リーダーの指示で利用者さんと避難します。", "Evacuate with the residents as the leader tells you.", "ခေါင်းဆောင်၏ညွှန်ကြားချက်အတိုင်း အသက်ကြီးသူများနှင့် ဘေးလွတ်ရာသို့ ရွှေ့ပါ။", "লিডারের নির্দেশে ব্যবহারকারীদের সাথে সরে যান।", "लिडरको निर्देशनमा प्रयोगकर्तासँग सुरक्षित ठाउँमा जानुहोस्।"]
+    ], say: "火事{かじ}です！" }
+];
+
+TN.CAREQ = [
+  { t: ["利用者さんにひどい言葉を言われた", "A resident said hurtful words to me", "အသက်ကြီးသူက ရိုင်းစိုင်းစွာ ပြောခဲ့သည်", "ব্যবহারকারী খারাপ কথা বলেছেন", "प्रयोगकर्ताले नराम्रो बोले"],
+    a: ["あなたが悪いのではありません。病気が原因のこともあります。その場を離れて、リーダーに伝えてください。外国人だからという言葉も、がまんしなくていいです。", "It is not your fault. Illness can be the cause. Leave the place and tell the leader. You do not have to put up with words said because you are a foreigner, either.", "သင့်အပြစ်မဟုတ်ပါ။ ရောဂါကြောင့်လည်း ဖြစ်နိုင်သည်။ ထိုနေရာမှ ခွာပြီး ခေါင်းဆောင်ကို ပြောပါ။ နိုင်ငံခြားသားဖြစ်၍ ပြောသော စကားကိုလည်း သည်းခံရန်မလိုပါ။", "এটি আপনার দোষ নয়। অসুস্থতার কারণেও হতে পারে। সেখান থেকে সরে লিডারকে জানান। বিদেশি বলে খারাপ কথা সহ্য করতে হবে না।", "यो तपाईंको गल्ती होइन। रोगका कारण पनि हुन सक्छ। त्यहाँबाट हटेर लिडरलाई भन्नुहोस्। विदेशी भनेर गरिने कुरा पनि सहनु पर्दैन।"] },
+  { t: ["体をさわられた、セクハラ", "Someone touched my body; sexual harassment", "ကိုယ်ကို ထိတွေ့ခံရသည်၊ လိင်ပိုင်းနှောင့်ယှက်မှု", "শরীরে স্পর্শ করেছে, যৌন হয়রানি", "शरीर छोइयो, यौन दुर्व्यवहार"],
+    a: ["がまんしないでください。「やめてください」と言って離れます。必ず職員に伝えてください。職員に話しにくいときは、学校の先生など、信頼できる人に話してください。", "Do not put up with it. Say \"Yamete kudasai\" (Please stop) and move away. Be sure to tell staff. If it is hard to tell staff, talk to someone you trust, such as a teacher at your school.", "သည်းမခံပါနှင့်။ \"ရပ်ပါ\" ဟုပြောပြီး ခွာပါ။ ဝန်ထမ်းကို မဖြစ်မနေ ပြောပါ။ ဝန်ထမ်းကို ပြောရခက်လျှင် ကျောင်းဆရာကဲ့သို့ ယုံကြည်ရသူကို ပြောပါ။", "সহ্য করবেন না। \"থামুন\" বলে সরে যান। অবশ্যই কর্মীকে জানান। কর্মীকে বলতে অসুবিধা হলে স্কুলের শিক্ষকের মতো বিশ্বস্ত কাউকে বলুন।", "नसहनुहोस्। \"रोक्नुहोस्\" भनेर हट्नुहोस्। कर्मचारीलाई अवश्य भन्नुहोस्। कर्मचारीलाई भन्न गाह्रो भए विद्यालयका शिक्षक जस्ता विश्वासिलो व्यक्तिलाई भन्नुहोस्।"] },
+  { t: ["利用者さんが亡くなった", "A resident passed away", "အသက်ကြီးသူ ကွယ်လွန်သွားသည်", "ব্যবহারকারী মারা গেছেন", "प्रयोगकर्ताको मृत्यु भयो"],
+    a: ["悲しい、こわいと感じるのは自然です。宗教や文化で気になることは、先に職員へ伝えておきましょう。つらいときは一人でいないでください。", "It is natural to feel sad or scared. If you have concerns about religion or culture, tell staff in advance. When it is hard, do not stay alone.", "ဝမ်းနည်းခြင်း၊ ကြောက်ခြင်းသည် သဘာဝဖြစ်သည်။ ဘာသာရေး သို့မဟုတ် ယဉ်ကျေးမှုကိစ္စများကို ကြိုတင်၍ ဝန်ထမ်းကို ပြောထားပါ။ စိတ်ဆင်းရဲလျှင် တစ်ယောက်တည်း မနေပါနှင့်။", "দুঃখ বা ভয় পাওয়া স্বাভাবিক। ধর্ম বা সংস্কৃতির বিষয় থাকলে আগেই কর্মীকে জানান। কষ্ট হলে একা থাকবেন না।", "दुःखी वा डर लाग्नु स्वाभाविक हो। धर्म वा संस्कृतिका कुरा पहिले नै कर्मचारीलाई भन्नुहोस्। गाह्रो लागे एक्लै नबस्नुहोस्।"] },
+  { t: ["排泄介助や入浴介助がつらい", "Helping with toileting or bathing is hard for me", "အညစ်အကြေးနှင့် ရေချိုးပေးခြင်းကို ခက်ခဲသည်", "মলমূত্র বা গোসলে সহায়তা করতে কষ্ট হয়", "दिसापिसाब वा नुहाइ सहयोग गाह्रो छ"],
+    a: ["最初はだれでも戸惑います。利用者さんの体を見ること、異性の介助で文化的に困ることは、職員に話して相談できます。", "Everyone feels unsure at first. If seeing a resident's body or helping someone of the opposite sex is difficult for cultural reasons, you can talk with staff about it.", "အစပိုင်းတွင် မည်သူမဆို အခက်တွေ့တတ်သည်။ လိင်မတူသူကို ပြုစုရာတွင် ယဉ်ကျေးမှုအရ ခက်ခဲပါက ဝန်ထမ်းနှင့် တိုင်ပင်နိုင်သည်။", "শুরুতে সবারই অস্বস্তি হয়। বিপরীত লিঙ্গের সহায়তায় সাংস্কৃতিক সমস্যা হলে কর্মীর সাথে কথা বলতে পারেন।", "सुरुमा सबैलाई अप्ठ्यारो हुन्छ। विपरीत लिङ्गको सहयोगमा सांस्कृतिक समस्या भए कर्मचारीसँग कुरा गर्न सक्नुहुन्छ।"] },
+  { t: ["礼拝、食事、ヒジャブ、断食", "Prayer, food, hijab, fasting", "ဝတ်ပြုခြင်း၊ အစားအသောက်၊ ဟီဂျပ်၊ အစာရှောင်ခြင်း", "নামাজ, খাবার, হিজাব, রোজা", "प्रार्थना, खाना, हिजाब, उपवास"],
+    a: ["宗教のことは、はずかしいことではありません。勤務の前に職員へ伝えて、休憩の時間や場所、制服、断食中の体調について話し合いましょう。", "Religion is nothing to be embarrassed about. Tell staff before your shift, and talk about break times and places, your uniform, and how you feel while fasting.", "ဘာသာရေးသည် ရှက်စရာမဟုတ်ပါ။ အလုပ်မစမီ ဝန်ထမ်းကိုပြောပြီး နားချိန်၊ နေရာ၊ ယူနီဖောင်းနှင့် အစာရှောင်ချိန် ကျန်းမာရေးကို တိုင်ပင်ပါ။", "ধর্মের বিষয়ে লজ্জার কিছু নেই। কাজের আগে কর্মীকে জানিয়ে বিরতির সময়-স্থান, পোশাক ও রোজায় শরীরের অবস্থা নিয়ে কথা বলুন।", "धर्म लाज मान्ने कुरा होइन। काम अघि कर्मचारीलाई भनेर विश्रामको समय-ठाउँ, पोशाक र उपवासमा शरीरको अवस्थाबारे कुरा गर्नुहोस्।"] },
+  { t: ["夜勤が不安", "I am worried about night shifts", "ညဆိုင်းကို စိုးရိမ်သည်", "নাইট শিফট নিয়ে ভয়", "नाइट सिफ्टको डर"],
+    a: ["一人で判断しないのが基本です。急変のときの連絡先と順番を、夜勤の前に確認しましょう。", "The basic rule is not to decide alone. Before your night shift, check who to contact and in what order if a resident's condition suddenly changes.", "တစ်ယောက်တည်း မဆုံးဖြတ်ခြင်းသည် အခြေခံဖြစ်သည်။ ညဆိုင်းမတိုင်မီ အရေးပေါ်ဆက်သွယ်ရန်နှင့် အစီအစဉ်ကို စစ်ဆေးပါ။", "একা সিদ্ধান্ত না নেওয়াই মূল কথা। নাইট শিফটের আগে জরুরি যোগাযোগ ও ক্রম দেখে নিন।", "एक्लै निर्णय नगर्नु मूल कुरा हो। नाइट सिफ्ट अघि आपतकालीन सम्पर्क र क्रम जाँच्नुहोस्।"] },
+  { t: ["やってはいけないこと", "Things you must not do", "မလုပ်ရသောအရာများ", "যা করা যাবে না", "गर्न नहुने कुरा"],
+    a: ["薬を自分の判断で渡すこと、看護師の仕事を指示なくすることはしません。わからないときは「確認します」と言って、職員に聞きましょう。", "Do not give medicine by your own decision, and do not do a nurse's work without instructions. When you are not sure, say \"Kakunin shimasu\" (I will check) and ask staff.", "ကိုယ့်သဘောဖြင့် ဆေးမပေးပါနှင့်။ ညွှန်ကြားချက်မရှိဘဲ သူနာပြုအလုပ် မလုပ်ပါနှင့်။ မသိလျှင် \"စစ်ဆေးပါမယ်\" ဟုပြောပြီး ဝန်ထမ်းကို မေးပါ။", "নিজের সিদ্ধান্তে ওষুধ দেবেন না। নির্দেশ ছাড়া নার্সের কাজ করবেন না। না বুঝলে \"জেনে নিচ্ছি\" বলে কর্মীকে জিজ্ঞাসা করুন।", "आफ्नै निर्णयले औषधि नदिनुहोस्। निर्देशन बिना नर्सको काम नगर्नुहोस्। नबुझे \"जाँच गर्छु\" भनेर कर्मचारीलाई सोध्नुहोस्।"] }
+];
+
+TN.PROCS = [
+  { k: "addr", t: ["住所の届け出", "Registering your address", "နေရပ်လိပ်စာ အကြောင်းကြားခြင်း", "ঠিকানা নিবন্ধন", "ठेगाना दर्ता"],
+    a: ["引っ越したら14日以内に市区町村の役所へ行きます。在留カードを持って行きます。", "After you move, go to your city office within 14 days. Take your residence card with you.", "အိမ်ပြောင်းလျှင် ၁၄ ရက်အတွင်း မြို့တော်ရုံးသို့ သွားပါ။ နေထိုင်ခွင့်ကတ် ယူသွားပါ။", "বাসা বদলালে ১৪ দিনের মধ্যে সিটি অফিসে যান। রেসিডেন্স কার্ড নিন।", "सरेपछि १४ दिनभित्र कार्यालय जानुहोस्। रेसिडेन्स कार्ड लैजानुहोस्।"] },
+  { k: "nhi", t: ["国民健康保険", "National Health Insurance", "အမျိုးသားကျန်းမာရေးအာမခံ", "জাতীয় স্বাস্থ্য বিমা", "राष्ट्रिय स्वास्थ्य बीमा"],
+    a: ["留学生も入ります。病院代が3割になります。保険料は毎年、市区町村から届く紙で確認します。", "International students join too. You pay 30% of hospital costs. Check your premium each year on the notice sent by your city office.", "ကျောင်းသားများလည်း ဝင်ရသည်။ ဆေးရုံစရိတ် ၃၀% သာ ပေးရသည်။ ကြေးကို မြို့တော်ရုံးမှ စာဖြင့် စစ်ဆေးပါ။", "ছাত্ররাও যোগ দেয়। হাসপাতালের খরচ ৩০% হয়। প্রিমিয়াম সিটি অফিসের চিঠিতে দেখুন।", "विद्यार्थी पनि सहभागी हुन्छन्। अस्पताल खर्च ३०% मात्र तिर्नुपर्छ। प्रिमियम कार्यालयको पत्रमा हेर्नुहोस्।"] },
+  { k: "pension", t: ["国民年金と学生納付特例", "National Pension and the student payment exception", "အမျိုးသားပင်စင်နှင့် ကျောင်းသားရွှေ့ဆိုင်းခွင့်", "জাতীয় পেনশন ও ছাত্র ছাড়", "राष्ट्रिय पेन्सन र विद्यार्थी छुट"],
+    a: ["20歳以上は加入します。学生は申請すると支払いを待ってもらえます。毎年の申請が必要です。", "People aged 20 or older must join. Students can have payment postponed by applying. You need to apply every year.", "အသက် ၂၀ နှင့်အထက် ဝင်ရသည်။ ကျောင်းသားများ လျှောက်ထားပါက ပေးချေမှုကို ရွှေ့ဆိုင်းနိုင်သည်။ နှစ်စဉ် လျှောက်ရသည်။", "২০ বছরের বেশি হলে যোগ দিতে হয়। ছাত্ররা আবেদন করলে পরে দিতে পারে। প্রতি বছর আবেদন লাগে।", "२० वर्षमाथि सहभागी हुनुपर्छ। विद्यार्थीले आवेदन दिएमा भुक्तानी पछि सार्न सकिन्छ। हरेक वर्ष आवेदन चाहिन्छ।"] },
+  { k: "tax", t: ["住民税", "Resident tax", "နေထိုင်သူအခွန်", "স্থানীয় কর", "स्थानीय कर"],
+    a: ["アルバイトの収入が増えると住民税の紙が届くことがあります。国によって条約で変わることがあります。捨てないで学校か役所に見せましょう。", "If your part-time income goes up, a resident tax notice may arrive. Rules can change by tax treaty depending on your country. Do not throw it away; show it to your school or city office.", "ဝင်ငွေများလာလျှင် အခွန်စာ ရောက်နိုင်သည်။ နိုင်ငံအလိုက် စာချုပ်ကြောင့် ကွာခြားနိုင်သည်။ မလွှင့်ပစ်ဘဲ ကျောင်း သို့မဟုတ် မြို့တော်ရုံးကို ပြပါ။", "আয় বাড়লে করের চিঠি আসতে পারে। দেশভেদে চুক্তিতে নিয়ম আলাদা হতে পারে। ফেলে না দিয়ে স্কুল বা অফিসে দেখান।", "आम्दानी बढेमा करको पत्र आउन सक्छ। देश अनुसार सन्धिले फरक पर्न सक्छ। नफाली विद्यालय वा कार्यालयमा देखाउनुहोस्।"] },
+  { k: "exam", t: ["介護福祉士の国家試験", "National exam for certified care workers", "စောင့်ရှောက်မှုဝန်ထမ်း နိုင်ငံတော်စာမေးပွဲ", "কেয়ারওয়ার্কার জাতীয় পরীক্ষা", "केयरवर्कर राष्ट्रिय परीक्षा"],
+    a: ["卒業後の働き方と在留資格に関係します。制度が変わることがあるので、受験の予定は学校の先生と確認しましょう。", "It affects how you can work after graduation and your status of residence. The system may change, so check your exam plan with your school teacher.", "ကျောင်းပြီးနောက် အလုပ်နှင့် နေထိုင်ခွင့်နှင့် ဆက်စပ်သည်။ စည်းမျဉ်းပြောင်းနိုင်သဖြင့် ဆရာနှင့် စစ်ဆေးပါ။", "স্নাতকের পর কাজ ও ভিসার সাথে সম্পর্কিত। নিয়ম বদলাতে পারে, তাই শিক্ষকের সাথে পরীক্ষার পরিকল্পনা দেখুন।", "स्नातकपछिको काम र भिसासँग सम्बन्धित छ। नियम फेरिन सक्छ, शिक्षकसँग जाँच योजना हेर्नुहोस्।"] }
+];
+
+TN.LIFE = [
+  { t: ["ごみの出し方", "How to put out rubbish", "အမှိုက်စွန့်ပုံ", "আবর্জনা ফেলার নিয়ম", "फोहोर फाल्ने तरिका"],
+    a: ["種類と曜日が決まっています。市区町村のごみカレンダーをもらい、前の日の夜ではなく決められた時間に出します。", "The types and days are fixed. Get the rubbish calendar from your city office, and put rubbish out at the set time, not the night before.", "အမျိုးအစားနှင့် နေ့များ သတ်မှတ်ထားသည်။ မြို့တော်ရုံး၏ အမှိုက်ပြက္ခဒိန်ယူပြီး သတ်မှတ်ချိန်တွင် စွန့်ပါ။", "ধরন ও দিন নির্দিষ্ট। সিটি অফিসের ক্যালেন্ডার নিন এবং নির্ধারিত সময়ে ফেলুন।", "प्रकार र दिन तोकिएको हुन्छ। फोहोर क्यालेन्डर लिएर तोकिएको समयमा फाल्नुहोस्।"] },
+  { t: ["病院へ行くとき", "When you go to a hospital", "ဆေးရုံသွားသောအခါ", "হাসপাতালে গেলে", "अस्पताल जाँदा"],
+    a: ["保険が確認できるもの、在留カード、お金を持って行きます。いつから、どこが、どのように痛いかをメモしましょう。", "Take proof of insurance, your residence card and money. Write down since when, where and how it hurts.", "အာမခံအထောက်အထား၊ နေထိုင်ခွင့်ကတ်၊ ငွေ ယူသွားပါ။ ဘယ်အချိန်ကစပြီး ဘယ်နေရာ ဘယ်လိုနာသလဲ မှတ်ထားပါ။", "বিমার প্রমাণ, রেসিডেন্স কার্ড ও টাকা নিন। কবে থেকে, কোথায়, কেমন ব্যথা লিখে রাখুন।", "बीमा प्रमाण, रेसिडेन्स कार्ड र पैसा लैजानुहोस्। कहिलेदेखि, कहाँ, कस्तो दुख्छ लेख्नुहोस्।"] },
+  { t: ["災害にそなえる", "Getting ready for disasters", "သဘာဝဘေးအတွက် ပြင်ဆင်ခြင်း", "দুর্যোগের প্রস্তুতি", "विपद् तयारी"],
+    a: ["家の近くの避難場所を確認します。勤務中に災害が起きたときの動きも施設で聞いておきましょう。", "Check the evacuation site near your home. Also ask at the facility what to do if a disaster happens while you are working.", "အိမ်အနီး ဘေးလွတ်ရာနေရာကို စစ်ဆေးပါ။ အလုပ်ချိန်တွင် ဘေးအန္တရာယ်ဖြစ်လျှင် ဘာလုပ်ရမည်ကိုလည်း မေးထားပါ။", "বাসার কাছের আশ্রয়স্থল জেনে নিন। কাজের সময় দুর্যোগ হলে কী করবেন তাও জিজ্ঞাসা করুন।", "घर नजिकको सुरक्षित स्थान जाँच्नुहोस्। काममा हुँदा विपद् आए के गर्ने पनि सोध्नुहोस्।"] }
+];
+
+// Staff can deliver these with translations already prepared.
+TN.NOTICES = [
+  { k: "shift", t: ["来月のシフト表ができました。確認してください。", "Next month's shift schedule is ready. Please check it.", "လာမည့်လ အဆိုင်းဇယား ပြီးပါပြီ။ စစ်ဆေးပါ။", "আগামী মাসের শিফট তালিকা তৈরি হয়েছে। দেখে নিন।", "अर्को महिनाको सिफ्ट तालिका तयार भयो। हेर्नुहोस्।"] },
+  { k: "train", t: ["感染症の研修があります。必ず参加してください。", "There will be infection control training. You must attend.", "ကူးစက်ရောဂါသင်တန်း ရှိသည်။ မဖြစ်မနေ တက်ပါ။", "সংক্রমণ বিষয়ে প্রশিক্ষণ আছে। অবশ্যই অংশ নিন।", "सङ्क्रामक रोगको तालिम छ। अवश्य सहभागी हुनुहोस्।"] },
+  { k: "health", t: ["健康診断があります。朝ごはんを食べないで来てください。", "There will be a health check. Please come without eating breakfast.", "ကျန်းမာရေးစစ်ဆေးမှု ရှိသည်။ မနက်စာ မစားဘဲ လာပါ။", "স্বাস্থ্য পরীক্ষা আছে। সকালের খাবার না খেয়ে আসুন।", "स्वास्थ्य जाँच छ। बिहानको खाना नखाई आउनुहोस्।"] },
+  { k: "weather", t: ["台風が来ます。出勤の前に施設へ電話してください。", "A typhoon is coming. Please phone the facility before you leave for work.", "တိုင်ဖွန်း လာမည်။ အလုပ်မလာမီ ဂေဟာသို့ ဖုန်းဆက်ပါ။", "টাইফুন আসছে। কাজে আসার আগে ফোন করুন।", "आँधी आउँदैछ। काममा आउनुअघि संस्थामा फोन गर्नुहोस्।"] },
+  { k: "nencho", t: ["年末調整の書類を配りました。アプリの「年末調整」を見て、期限までに出してください。", "The year-end tax adjustment forms have been handed out. See \"Year-end tax adjustment\" in the app and submit them by the deadline.", "နှစ်ကုန်အခွန်ညှိနှိုင်းရေး စာရွက်များ ဝေပြီးပါပြီ။ အက်ပ်ရှိ \"နှစ်ကုန်အခွန်ညှိနှိုင်းခြင်း\" ကိုကြည့်ပြီး နောက်ဆုံးရက်မတိုင်မီ တင်ပါ။", "বছর শেষের কর সমন্বয়ের কাগজ দেওয়া হয়েছে। অ্যাপের \"বছর শেষের কর সমন্বয়\" দেখে নির্ধারিত সময়ের মধ্যে জমা দিন।", "वर्षान्त कर मिलानका कागजात बाँडिएको छ। एपको \"वर्षान्त कर मिलान\" हेरेर अन्तिम मितिभित्र बुझाउनुहोस्।"] },
+  { k: "stress", t: ["ストレスチェックが始まります。結果は本人だけに届きます。アプリの説明を読んでください。", "The stress check will start soon. The result goes only to you. Please read the explanation in the app.", "စိတ်ဖိစီးမှုစစ်ဆေးခြင်း စတင်ပါမည်။ ရလဒ်ကို ကိုယ်တိုင်ထံသာ ပို့ပါမည်။ အက်ပ်ရှိ ရှင်းလင်းချက်ကို ဖတ်ပါ။", "স্ট্রেস চেক শুরু হচ্ছে। ফলাফল শুধু আপনার কাছেই আসবে। অ্যাপের ব্যাখ্যা পড়ুন।", "तनाव जाँच सुरु हुँदैछ। नतिजा तपाईंलाई मात्र आउँछ। एपको व्याख्या पढ्नुहोस्।"] }
+];
+
+/* ---------- Year-end tax adjustment (checked against NTA pages for 2026, on 2026-12-02) ---------- */
+TN.UX = {
+  nencho: ["年末調整", "Year-end tax adjustment", "နှစ်ကုန်အခွန်ညှိနှိုင်းခြင်း", "বছর শেষের কর সমন্বয়", "वर्षान्त कर मिलान"],
+  nenchoSub: ["12月の税金の書類", "Tax forms in December", "ဒီဇင်ဘာလ အခွန်စာရွက်စာတမ်း", "ডিসেম্বরের কর কাগজপত্র", "डिसेम्बरको करका कागजात"],
+  nenchoWhat: ["1年間の給料にかかる税金を、12月にまとめて計算しなおすことです。払いすぎた税金が戻ることがあります。書類は勤務先に出します。", "The tax on your pay for the whole year is recalculated in December. Tax you overpaid may be returned. You submit the forms to your workplace.", "တစ်နှစ်တာ လစာအပေါ် အခွန်ကို ဒီဇင်ဘာတွင် ပြန်လည်တွက်ချက်ခြင်းဖြစ်သည်။ ပိုပေးထားသော အခွန် ပြန်ရနိုင်သည်။ စာရွက်များကို အလုပ်ရှင်ထံ တင်ပါ။", "সারা বছরের বেতনের কর ডিসেম্বরে আবার হিসাব করা হয়। বেশি দেওয়া কর ফেরত আসতে পারে। কাগজপত্র কর্মস্থলে জমা দিন।", "वर्षभरको तलबको कर डिसेम्बरमा फेरि हिसाब गरिन्छ। धेरै तिरेको कर फिर्ता आउन सक्छ। कागजात काम गर्ने ठाउँमा बुझाउनुहोस्।"],
+  deadline: ["提出期限", "Deadline", "တင်ရမည့်နောက်ဆုံးရက်", "জমার শেষ তারিখ", "बुझाउने अन्तिम मिति"],
+  noDeadline: ["期限は施設が設定します", "The facility will set the deadline", "နောက်ဆုံးရက်ကို ဂေဟာက သတ်မှတ်ပါမည်", "শেষ তারিখ প্রতিষ্ঠান ঠিক করবে", "अन्तिम मिति संस्थाले तोक्छ"],
+  forms: ["出す書類", "Forms to submit", "တင်ရမည့်စာရွက်များ", "জমা দেওয়ার কাগজ", "बुझाउने कागजात"],
+  checklist: ["提出前チェック", "Check before submitting", "မတင်မီ စစ်ဆေးရန်", "জমার আগে যাচাই", "बुझाउनुअघि जाँच"],
+  abroad: ["母国の家族を扶養に入れるとき", "When you claim family in your home country as dependents", "မိခင်နိုင်ငံရှိ မိသားစုကို မှီခိုသူအဖြစ် ထည့်လျှင်", "দেশের পরিবারকে নির্ভরশীল হিসেবে দেখালে", "स्वदेशको परिवारलाई आश्रित बनाउँदा"],
+  treaty: ["国によって税金が免除される場合", "When tax may be exempt depending on your country", "နိုင်ငံအလိုက် အခွန်ကင်းလွတ်ခွင့်ရနိုင်သည့်အခါ", "দেশভেদে কর মওকুফ হতে পারে", "देश अनुसार कर छुट हुन सक्ने अवस्था"],
+  officialForms: ["公式の外国語版", "Official foreign-language versions", "တရားဝင် နိုင်ငံခြားဘာသာဗားရှင်း", "সরকারি বিদেশি ভাষার সংস্করণ", "आधिकारिक विदेशी भाषा संस्करण"],
+  nenchoAsk: ["わからないことは、書く前に職員に聞いてください。まちがえて書いても直せます。", "If there is something you do not understand, ask staff before you write. Mistakes can be corrected.", "မသိသည်များကို မရေးမီ ဝန်ထမ်းကို မေးပါ။ မှားရေးမိလည်း ပြင်နိုင်သည်။", "বুঝতে না পারলে লেখার আগে কর্মীকে জিজ্ঞাসা করুন। ভুল লিখলেও ঠিক করা যায়।", "नबुझेका कुरा लेख्नुअघि कर्मचारीलाई सोध्नुहोस्। गल्ती भए पनि सच्याउन सकिन्छ।"],
+  submitted: ["提出した", "Submitted", "တင်ပြီးပါပြီ", "জমা দিয়েছি", "बुझाएँ"],
+  notSubmitted: ["未提出", "Not submitted", "မတင်ရသေးပါ", "জমা দেওয়া হয়নি", "नबुझाएको"],
+  shareTax: ["年末調整の提出状況", "Year-end adjustment submission status", "နှစ်ကုန်အခွန် တင်ပြမှုအခြေအနေ", "কর কাগজ জমার অবস্থা", "कर कागजात बुझाएको अवस्था"],
+  stress: ["ストレスチェック", "Stress check", "စိတ်ဖိစီးမှုစစ်ဆေးခြင်း", "স্ট্রেস চেক", "तनाव जाँच"],
+  stressSub: ["受ける前に知っておくこと", "What to know before you take it", "မဖြေမီ သိထားရမည့်အရာ", "অংশ নেওয়ার আগে যা জানবেন", "सहभागी हुनुअघि जान्नुपर्ने कुरा"],
+  stressWords: ["質問に出てくる言葉", "Words used in the questions", "မေးခွန်းတွင်ပါသော စကားလုံးများ", "প্রশ্নে থাকা শব্দ", "प्रश्नमा आउने शब्द"],
+  noBnForm: ["", "", "", "বাংলা সংস্করণ নেই। ইংরেজি সংস্করণ ব্যবহার করতে পারেন।", ""]
+};
+
+TN.TAXFORMS = [
+  { n: "扶養控除等（異動）申告書",
+    d: ["家族を扶養に入れるかなどを書きます。勤務先が2か所以上あるときは、主な勤務先1か所だけに出します。出さないと、毎月の税金が多めに引かれ、年末調整も受けられません。", "You write things such as whether you claim family as dependents. If you work at 2 or more places, submit it only to your main workplace. If you do not submit it, more tax is taken every month and you cannot get the year-end adjustment.", "မိသားစုကို မှီခိုသူအဖြစ် ထည့်မထည့် စသည်တို့ကို ရေးရသည်။ အလုပ်နှစ်ခုနှင့်အထက်ရှိလျှင် အဓိကအလုပ်တစ်ခုတည်းသို့သာ တင်ပါ။ မတင်လျှင် လစဉ် အခွန်ပိုဖြတ်ခံရပြီး နှစ်ကုန်ညှိနှိုင်းမှုလည်း မရပါ။", "পরিবারকে নির্ভরশীল হিসেবে দেখাবেন কি না ইত্যাদি লিখুন। একাধিক কর্মস্থল থাকলে শুধু প্রধান কর্মস্থলে জমা দিন। জমা না দিলে প্রতি মাসে বেশি কর কাটা হবে এবং বছর শেষের সমন্বয়ও হবে না।", "परिवारलाई आश्रित बनाउने कि नबनाउने आदि लेख्नुहोस्। दुई वा बढी काम गर्ने ठाउँ भए मुख्य एक ठाउँमा मात्र बुझाउनुहोस्। नबुझाए हरेक महिना धेरै कर काटिन्छ र वर्षान्त मिलान पनि हुँदैन।"] },
+  { n: "基礎控除申告書（4つの申告書が1枚になった紙）",
+    d: ["ほとんどの人が出します。基礎控除を受けるための紙です。1年間の給料の見込みを書きます。", "Almost everyone submits this. It is the form for getting the basic deduction. Write your expected pay for the year.", "လူအများစု တင်ရသည်။ အခြေခံအခွန်လျှော့ပေါ့ခွင့်ရရန် စာရွက်ဖြစ်သည်။ တစ်နှစ်တာ ခန့်မှန်းလစာကို ရေးပါ။", "প্রায় সবাই জমা দেয়। মৌলিক কর ছাড় পেতে এই কাগজ লাগে। সারা বছরের আনুমানিক বেতন লিখুন।", "लगभग सबैले बुझाउँछन्। आधारभूत कर छुट पाउन यो कागज चाहिन्छ। वर्षभरको अनुमानित तलब लेख्नुहोस्।"] },
+  { n: "保険料控除申告書",
+    d: ["今年自分で払った国民年金などの保険料を書きます。国民年金は、届いた控除証明書を付けます。学生納付特例で払っていない人は書きません。", "Write the insurance premiums, such as National Pension, that you paid yourself this year. For National Pension, attach the deduction certificate you received. If you did not pay because of the student payment exception, do not fill this in.", "ယခုနှစ် ကိုယ်တိုင်ပေးခဲ့သော အမျိုးသားပင်စင်စသည့် ကြေးများကို ရေးပါ။ အမျိုးသားပင်စင်အတွက် ရောက်လာသော လျှော့ပေါ့ခွင့်လက်မှတ်ကို ပူးတွဲပါ။ ကျောင်းသားရွှေ့ဆိုင်းခွင့်ဖြင့် မပေးရသူများ မရေးပါနှင့်။", "এ বছর নিজে দেওয়া জাতীয় পেনশন ইত্যাদির প্রিমিয়াম লিখুন। জাতীয় পেনশনের জন্য পাওয়া কর্তন সনদ সংযুক্ত করুন। ছাত্র ছাড়ের কারণে কিছু না দিলে লিখবেন না।", "यो वर्ष आफैँले तिरेको राष्ट्रिय पेन्सन आदिको शुल्क लेख्नुहोस्। राष्ट्रिय पेन्सनका लागि आएको कट्टी प्रमाणपत्र संलग्न गर्नुहोस्। विद्यार्थी छुटका कारण नतिरेका भए नलेख्नुहोस्।"] }
+];
+
+TN.NENCHO_CHECK = [
+  { k: "got", t: ["書類を受け取った", "I received the forms", "စာရွက်များ ရရှိပြီး", "কাগজ পেয়েছি", "कागजात पाएँ"] },
+  { k: "jobs", t: ["ほかのアルバイトがあるか、職員に伝えた", "I told staff whether I have another part-time job", "အခြားအချိန်ပိုင်းအလုပ် ရှိမရှိ ဝန်ထမ်းကို ပြောပြီး", "অন্য খণ্ডকালীন কাজ আছে কি না কর্মীকে জানিয়েছি", "अर्को पार्टटाइम छ कि छैन कर्मचारीलाई भनेँ"] },
+  { k: "prev", t: ["今年やめた仕事があれば、その源泉徴収票を出した", "If I left a job this year, I submitted its withholding slip", "ယခုနှစ် ထွက်ခဲ့သောအလုပ်ရှိလျှင် ၎င်း၏ အခွန်ဖြတ်တောက်မှုလက်မှတ်ကို တင်ပြီး", "এ বছর ছেড়ে দেওয়া কাজের কর সনদ জমা দিয়েছি", "यो वर्ष छोडेको काम भए त्यसको कर कट्टी प्रमाणपत्र बुझाएँ"] },
+  { k: "family", t: ["母国の家族を扶養に入れるか決めた", "I decided whether to claim family in my home country as dependents", "မိခင်နိုင်ငံမိသားစုကို ထည့်မထည့် ဆုံးဖြတ်ပြီး", "দেশের পরিবারকে নির্ভরশীল দেখাব কি না ঠিক করেছি", "स्वदेशको परिवार आश्रित बनाउने कि नबनाउने तय गरेँ"] },
+  { k: "name", t: ["名前と住所を在留カードと同じに書いた", "I wrote my name and address the same as on my residence card", "နာမည်နှင့်လိပ်စာကို နေထိုင်ခွင့်ကတ်အတိုင်း ရေးပြီး", "নাম ও ঠিকানা রেসিডেন্স কার্ডের মতো লিখেছি", "नाम र ठेगाना रेसिडेन्स कार्ड जस्तै लेखेँ"] }
+];
+
+TN.ABROAD = [
+  ["家族の年齢で条件がちがいます。30歳以上70歳未満の家族は、留学中、障害がある、またはその年に38万円以上送金した場合だけ対象です。", "The conditions differ by the family member's age. Family aged 30 to 69 qualify only if they are studying abroad, have a disability, or you sent them 380,000 yen or more in that year.", "မိသားစုဝင်၏ အသက်အလိုက် စည်းကမ်းကွာသည်။ အသက် ၃၀ မှ ၆၉ နှစ်ကြားသူများသည် ပညာသင်နေခြင်း၊ မသန်စွမ်းခြင်း သို့မဟုတ် ထိုနှစ်တွင် ယန်း ၃၈၀,၀၀၀ နှင့်အထက် ပို့ပေးခြင်း ရှိမှသာ ထည့်နိုင်သည်။", "পরিবারের সদস্যের বয়স অনুযায়ী শর্ত আলাদা। ৩০ থেকে ৬৯ বছর বয়সীরা শুধু বিদেশে পড়াশোনা করলে, প্রতিবন্ধী হলে, বা সেই বছরে ৩৮০,০০০ ইয়েন বা বেশি পাঠালে যোগ্য।", "परिवारको उमेर अनुसार सर्त फरक हुन्छ। ३० देखि ६९ वर्षका परिवारजन विदेशमा पढ्दै, अपाङ्गता भएका, वा त्यो वर्ष ३ लाख ८० हजार येन वा बढी पठाएको अवस्थामा मात्र योग्य हुन्छन्।"],
+  ["家族であることを示す書類（日本語訳つき）と、送金の記録が必要です。現金を人に頼んで渡した場合は、送金の記録にならず対象外です。", "You need documents showing the family relationship (with a Japanese translation) and records of the money you sent. Cash carried by another person does not count as a record, so it does not qualify.", "မိသားစုဝင်ဖြစ်ကြောင်း အထောက်အထား (ဂျပန်ဘာသာပြန်နှင့်) နှင့် ငွေလွှဲမှတ်တမ်း လိုအပ်သည်။ ငွေသားကို တစ်ဆင့်ပေးခိုင်းလျှင် မှတ်တမ်းမဖြစ်၍ မရပါ။", "পারিবারিক সম্পর্কের প্রমাণপত্র (জাপানি অনুবাদসহ) এবং টাকা পাঠানোর রেকর্ড লাগবে। অন্যের মাধ্যমে নগদ পাঠালে রেকর্ড হয় না, তাই যোগ্য নয়।", "पारिवारिक नाता प्रमाणित गर्ने कागज (जापानी अनुवादसहित) र पैसा पठाएको रेकर्ड चाहिन्छ। अरूमार्फत नगद पठाए रेकर्ड नहुने भएकाले मान्य हुँदैन।"],
+  ["条件に合わないのに書くと、あとで税金を払うことになります。わからないときは職員に聞いてください。", "If you write it when you do not meet the conditions, you will have to pay tax later. If you are not sure, ask staff.", "စည်းကမ်းမကိုက်ဘဲ ရေးလျှင် နောက်ပိုင်း အခွန်ပေးရမည်။ မသိလျှင် ဝန်ထမ်းကို မေးပါ။", "শর্ত পূরণ না করে লিখলে পরে কর দিতে হবে। না বুঝলে কর্মীকে জিজ্ঞাসা করুন।", "सर्त नमिलेर पनि लेखेमा पछि कर तिर्नुपर्छ। नबुझे कर्मचारीलाई सोध्नुहोस्।"]
+];
+
+TN.TREATY = ["中国から来た留学生は、条約で給料の税金が免除される場合があります。「租税条約に関する届出書」が必要です。ただし、専門学校の学生は対象外になることがあります。ほかの国は条件がちがうので、学校か税務署に確認してください。", "Students from China may be exempt from tax on their pay under a tax treaty. An \"Application Form for Income Tax Convention\" is needed. However, students of vocational schools (senmon gakko) may not qualify. Conditions differ for other countries, so check with your school or the tax office.", "တရုတ်နိုင်ငံမှ ကျောင်းသားများသည် အခွန်စာချုပ်အရ လစာအခွန် ကင်းလွတ်ခွင့်ရနိုင်သည်။ \"အခွန်စာချုပ်ဆိုင်ရာ အကြောင်းကြားစာ\" လိုအပ်သည်။ သို့သော် အသက်မွေးဝမ်းကျောင်း (ဆင်မွန်ဂက္ကိုး) ကျောင်းသားများ မရနိုင်ခြင်း ရှိသည်။ အခြားနိုင်ငံများ စည်းကမ်းကွာသဖြင့် ကျောင်း သို့မဟုတ် အခွန်ရုံးကို မေးပါ။", "চীন থেকে আসা ছাত্রদের কর চুক্তি অনুযায়ী বেতনের কর মওকুফ হতে পারে। এর জন্য \"কর চুক্তি সংক্রান্ত আবেদনপত্র\" লাগে। তবে বৃত্তিমূলক স্কুলের ছাত্ররা যোগ্য না-ও হতে পারে। অন্য দেশের শর্ত আলাদা, তাই স্কুল বা কর অফিসে জিজ্ঞাসা করুন।", "चीनबाट आएका विद्यार्थीको तलबमा कर सन्धि अनुसार छुट हुन सक्छ। यसका लागि \"कर सन्धिसम्बन्धी फारम\" चाहिन्छ। तर व्यावसायिक विद्यालय (सेन्मोन गाक्को) का विद्यार्थी योग्य नहुन सक्छन्। अरू देशको सर्त फरक हुन्छ, विद्यालय वा कर कार्यालयमा सोध्नुहोस्।"];
+
+/* ---------- Stress check (checked against MHLW Q&A and foreign-language page, 2026-12-02) ---------- */
+TN.STRESS = [
+  ["働く人が自分のストレスに気づくための質問票です。1年に1回あります。", "This is a questionnaire to help workers notice their own stress. It is held once a year.", "အလုပ်သမားများ ကိုယ့်စိတ်ဖိစီးမှုကို သိရှိနိုင်ရန် မေးခွန်းလွှာဖြစ်သည်။ တစ်နှစ် တစ်ကြိမ် ရှိသည်။", "কর্মীরা নিজের মানসিক চাপ বুঝতে পারার জন্য প্রশ্নপত্র। বছরে একবার হয়।", "काम गर्नेले आफ्नो तनाव थाहा पाउन बनाइएको प्रश्नावली हो। वर्षमा एक पटक हुन्छ।"],
+  ["受けるかどうかは自分で決められます。受けなくても、仕事で不利になることはありません。", "You can decide for yourself whether to take it. Not taking it will not put you at a disadvantage at work.", "ဖြေမဖြေ ကိုယ်တိုင် ဆုံးဖြတ်နိုင်သည်။ မဖြေလည်း အလုပ်တွင် နစ်နာမှု မရှိပါ။", "অংশ নেবেন কি না নিজে ঠিক করতে পারেন। না নিলেও কাজে কোনো ক্ষতি হবে না।", "सहभागी हुने कि नहुने आफैँ निर्णय गर्न सक्नुहुन्छ। सहभागी नभए पनि काममा हानि हुँदैन।"],
+  ["結果は医師や保健師などから本人に届きます。本人が同意しないかぎり、施設は個人の結果を見られません。", "The result is sent to you by a doctor, public health nurse or similar professional. Unless you agree, the facility cannot see your individual result.", "ရလဒ်ကို ဆရာဝန် သို့မဟုတ် ကျန်းမာရေးဝန်ထမ်းထံမှ ကိုယ်တိုင်ထံ ပို့ပေးသည်။ သင်သဘောမတူလျှင် ဂေဟာက သင့်ရလဒ်ကို မကြည့်နိုင်ပါ။", "ফলাফল ডাক্তার বা স্বাস্থ্যকর্মীর কাছ থেকে সরাসরি আপনার কাছে আসে। আপনি সম্মতি না দিলে প্রতিষ্ঠান আপনার ফলাফল দেখতে পারবে না।", "नतिजा डाक्टर वा स्वास्थ्यकर्मीबाट सिधै तपाईंलाई आउँछ। तपाईंको सहमति बिना संस्थाले व्यक्तिगत नतिजा हेर्न सक्दैन।"],
+  ["ストレスが高いと出たら、医師と話す面接を申し込めます。正直に答えることが大切です。", "If the result shows high stress, you can ask for an interview with a doctor. It is important to answer honestly.", "စိတ်ဖိစီးမှုမြင့်သည်ဟု ရလဒ်ထွက်လျှင် ဆရာဝန်နှင့် တွေ့ဆုံရန် လျှောက်ထားနိုင်သည်။ ရိုးသားစွာ ဖြေရန် အရေးကြီးသည်။", "উচ্চ চাপ দেখালে ডাক্তারের সাথে সাক্ষাতের আবেদন করতে পারেন। সৎভাবে উত্তর দেওয়া জরুরি।", "तनाव उच्च देखिएमा डाक्टरसँग भेटघाटका लागि आवेदन दिन सक्नुहुन्छ। इमानदारीपूर्वक जवाफ दिनु महत्त्वपूर्ण छ।"]
+];
+
+// [word, easy Japanese, en, my, bn, ne]
+TN.STRESSWORDS = [
+  ["ゆううつだ", "気持ちが重く、晴れない", "I feel depressed", "စိတ်ညစ်သည်", "বিষণ্ণ লাগে", "उदास लाग्छ"],
+  ["イライラしている", "小さなことで怒りたくなる", "I feel irritated", "စိတ်တိုသည်", "বিরক্ত লাগে", "झर्को लाग्छ"],
+  ["へとへとだ", "とてもつかれている", "I am exhausted", "အလွန်ပင်ပန်းသည်", "খুব ক্লান্ত", "धेरै थाकेको"],
+  ["気{き}がはりつめている", "緊張{きんちょう}して休めない", "I feel tense", "စိတ်တင်းကျပ်နေသည်", "সবসময় টানটান উত্তেজনা", "तनावले आराम गर्न नसक्ने"],
+  ["不安{ふあん}だ", "心配で落ち着かない", "I feel anxious", "စိုးရိမ်သည်", "উদ্বিগ্ন", "चिन्तित"],
+  ["落{お}ち着{つ}かない", "じっとしていられない", "I feel restless", "မငြိမ်မသက်ဖြစ်သည်", "অস্থির", "अशान्त"],
+  ["何{なに}をするのも面倒{めんどう}だ", "何もしたくない", "Everything feels like too much trouble", "ဘာမှ မလုပ်ချင်", "কিছুই করতে ইচ্ছা করে না", "केही गर्न मन लाग्दैन"],
+  ["活気{かっき}がわいてくる", "元気が出てくる", "I feel full of energy", "တက်ကြွလာသည်", "প্রাণবন্ত লাগে", "जोश आउँछ"],
+  ["まあそうだ", "少しそうだ", "Somewhat so", "အတန်အသင့် ဟုတ်သည်", "কিছুটা হ্যাঁ", "केही हदसम्म हो"],
+  ["ややちがう", "少しちがう", "Not quite so", "အနည်းငယ် မဟုတ်", "কিছুটা না", "अलि फरक"],
+  ["ほとんどなかった", "ほぼ一度もなかった", "Almost never", "မရှိသလောက်", "প্রায় কখনো না", "लगभग कहिल्यै भएन"],
+  ["しばしばあった", "よくあった", "Often", "မကြာခဏ ရှိခဲ့သည်", "প্রায়ই হয়েছে", "प्रायः भयो"]
+];
+
+// Readings for the easy-Japanese mode. Longer entries win, so compounds are read before single kanji.
+TN.YOMI = ("介護老人保健施設{かいごろうじんほけんしせつ} おおやけの里{さと} 職員画面{しょくいんがめん} 仕事{しごと} 生活{せいかつ} 見本{みほん} 表示{ひょうじ} 消{け}す 本当{ほんとう} 緊急{きんきゅう} " +
+"何{なに}を 何{なん}と 何{なに}か 何{なに}も 言{い}う 言{い}い 言{い}って 言{い}われ 施設{しせつ} 介護施設{かいごしせつ} 知{し}らせ 知{し}って 新{あたら}しい 来月{らいげつ} シフト表{ひょう} 確認{かくにん} 読{よ}み 読{よ}ん " +
+"勤務時間{きんむじかん} 勤務{きんむ} 勤務先{きんむさき} 勤務中{きんむちゅう} 上限{じょうげん} 近{ちか}い 近{ちか}く 多{おお}い 多{おお}め 7日間{なのかかん} 1日{いちにち} 1週{いっしゅう} 28時間{にじゅうはちじかん} 8時間{はちじかん} 12月{じゅうにがつ} 1年間{いちねんかん} 1年{いちねん} 14日{じゅうよっか} 3割{さんわり} 20歳{はたち} 30歳{さんじっさい} 70歳{ななじっさい} 38万円{さんじゅうはちまんえん} 119番{ひゃくじゅうきゅうばん} か月前{げつまえ} か所{しょ} 1回{いっかい} 1枚{いちまい} " +
+"今日{きょう} 入{い}れ 入{はい}る 入{はい}り 時間{じかん} 年末調整{ねんまつちょうせい} 未提出{みていしゅつ} 提出{ていしゅつ} 提出前{ていしゅつまえ} 提出期限{ていしゅつきげん} 税金{ぜいきん} 書類{しょるい} 在留{ざいりゅう} 在留期間{ざいりゅうきかん} 在留資格{ざいりゅうしかく} 辞典{じてん} 介護{かいご} 用語{ようご} 調{しら}べ 記録{きろく} 選{えら}ぶ 作{つく}る " +
+"利用者{りようしゃ} 言{い}い方{かた} 出{だ}し方{かた} 働{はたら}き方{かた} 方{かた}へ 方言{ほうげん} 言葉{ことば} 意味{いみ} 現場{げんば} 困{こま}っ 困{こま}る 暴言{ぼうげん} 看取{みと}り 宗教{しゅうきょう} " +
+"介助{かいじょ} 状態{じょうたい} 申{もう}し送{おく}り 車{くるま}いす 移{うつ}る 向{む}き 変{か}える 変{か}わ の中{なか} 中等量{ちゅうとうりょう} 留学中{りゅうがくちゅう} 断食中{だんじきちゅう} " +
+"出{だ}す 出{だ}し 出{だ}さ 出{で}る 出{で}に 出{で}て 出{で}たら 届{とど}け出{で} 出口{でぐち} 出勤{しゅっきん} " +
+"人生{じんせい} 最後{さいご} 支{ささ}える 飲{の}み 飲{の}む 食{た}べ物{もの} 食{た}べ 気管{きかん} 皮{ひ}ふ 床{とこ}ずれ 床{ゆか}に 動{うご}か 動{うご}き 感{かん}じ 関節{かんせつ} 記憶{きおく} 判断{はんだん} 病気{びょうき} 眠{ねむ}って 体温{たいおん} 血圧{けつあつ} " +
+"一人{ひとり} 本人{ほんにん} 個人{こじん} 外国人{がいこくじん} 大事{だいじ} 伝{つた}え 事故{じこ} 職員{しょくいん} 変化{へんか} 注意{ちゅうい} 見込{みこ}み 計算{けいさん} 給料{きゅうりょう} 先{さき}に 引{ひ}く 引{ひ}か 引{ひ}っ越{こ}し 差{さ}し引{ひ}く 書{か}い 書{か}く 書{か}き 家族{かぞく} 金額{きんがく} 自分{じぶん} 税務署{ぜいむしょ} 所得{しょとく} 申告{しんこく} 申告書{しんこくしょ} 役所{やくしょ} " +
+"食事{しょくじ} 入浴{にゅうよく} 移動{いどう} 認知症{にんちしょう} 排泄{はいせつ} 様子{ようす} 転倒{てんとう} 時刻{じこく} 種類{しゅるい} 主食{しゅしょく} 副食{ふくしょく} 水分{すいぶん} 昼食{ちゅうしょく} 朝食{ちょうしょく} 夕食{ゆうしょく} 摂取{せっしゅ} 名前{なまえ} 排尿{はいにょう} 排便{はいべん} 少量{しょうりょう} 多量{たりょう} 穏{おだ}やか 過{す}ご 傾眠{けいみん} 落{お}ち着{つ}か 拒否{きょひ} 場所{ばしょ} 報告{ほうこく} 居室{きょしつ} 廊下{ろうか} 食堂{しょくどう} 浴室{よくしつ} 座{すわ}って 倒{たお}れ 発見{はっけん} 外傷{がいしょう} 看護師{かんごし} " +
+"怖{こわ}い 修理{しゅうり} 投{な}げる 連絡先{れんらくさき} 内線{ないせん} 手順{てじゅん} 場合{ばあい} 優先{ゆうせん} 転{ころ}ん 大{おお}きな 呼{よ}び 呼{よ}ん 押{お}し 詰{つ}ま 止{と}ま 止{と}め 離{はな}れ 返事{へんじ} 指示{しじ} 電話{でんわ} 地震{じしん} 火事{かじ} 安全{あんぜん} 守{まも}り 周{まわ}り 避難{ひなん} " +
+"悪{わる}い 原因{げんいん} その場{ば} 必{かなら}ず 話{はな}し合{あ}い 話{はな}し 話{はな}す 学校{がっこう} 先生{せんせい} 信頼{しんらい} 亡{な}く 悲{かな}しい 自然{しぜん} 文化{ぶんか} 文化的{ぶんかてき} 気{き}に 気{き}づ 気持{きも}ち 最初{さいしょ} 戸惑{とまど}い 異性{いせい} 相談{そうだん} 礼拝{れいはい} 断食{だんじき} 休憩{きゅうけい} 制服{せいふく} 体調{たいちょう} 夜勤{やきん} 不安{ふあん} 基本{きほん} 急変{きゅうへん} 順番{じゅんばん} 渡{わた}す 渡{わた}し 聞{き}き 聞{き}い 聞{き}く " +
+"受{う}け取{と}っ 受{う}け 手続{てつづ}き 住所{じゅうしょ} 届{とど}け 届{とど}く 届{とど}き 届{とど}い 以内{いない} 市区町村{しくちょうそん} 行{い}き 行{い}く 持{も}って 国民健康保険{こくみんけんこうほけん} 留学生{りゅうがくせい} 病院代{びょういんだい} 病院{びょういん} 保険料{ほけんりょう} 保険{ほけん} 毎年{まいとし} 毎月{まいつき} 国民年金{こくみんねんきん} 学生{がくせい} 納付特例{のうふとくれい} 以上{いじょう} 加入{かにゅう} 申請{しんせい} 支払{しはら}い 待{ま}って 必要{ひつよう} 住民税{じゅうみんぜい} 収入{しゅうにゅう} 増{ふ}える 条約{じょうやく} 捨{す}て 介護福祉士{かいごふくしし} 国家試験{こっかしけん} 卒業後{そつぎょうご} 働{はたら}く 関係{かんけい} 制度{せいど} 受験{じゅけん} 予定{よてい} 暮{く}らし 知識{ちしき} 曜日{ようび} 決{き}ま 決{き}め 前{まえ}の日{ひ} 痛{いた}い お金{かね} 災害{さいがい} 起{お}き 情報{じょうほう} 満了日{まんりょうび} 状況{じょうきょう} " +
+"授業{じゅぎょう} 期間{きかん} 長{なが}い 休{やす}み 休{やす}め 合計{ごうけい} 超{こ}え 目安{めやす} 迷{まよ}っ 入管{にゅうかん} 追加{ついか} 早番{はやばん} 日勤{にっきん} 遅番{おそばん} 日付{ひづけ} 開始{かいし} 終了{しゅうりょう} 開始日{かいしび} 終了日{しゅうりょうび} （分{ふん}） 保存{ほぞん} 登録{とうろく} 削除{さくじょ} " +
+"更新{こうしん} 早{はや}め 許可{きょか} 一緒{いっしょ} 切{き}れ 期限{きげん} 設定{せってい} 払{はら}い 払{はら}う 払{はら}っ 戻{もど}る 扶養控除等{ふようこうじょとう} 異動{いどう} 扶養{ふよう} 主{おも}な 基礎控除{きそこうじょ} 保険料控除{ほけんりょうこうじょ} 今年{ことし} 控除証明書{こうじょしょうめいしょ} 付{つ}け 公式{こうしき} 外国語版{がいこくごばん} 英語{えいご} 中国語{ちゅうごくご} 中国{ちゅうごく} 源泉徴収票{げんせんちょうしゅうひょう} 母国{ぼこく} 同{おな}じ 直{なお}せ 年齢{ねんれい} 条件{じょうけん} 未満{みまん} 障害{しょうがい} その年{とし} 送金{そうきん} 対象{たいしょう} 対象外{たいしょうがい} 示{しめ}す 日本語訳{にほんごやく} 日本語{にほんご} 現金{げんきん} 頼{たの}ん 合{あ}わ 免除{めんじょ} 来{き}た 来{き}ます 来{き}て 租税条約{そぜいじょうやく} 関{かん}する 届出書{とどけでしょ} 専門学校{せんもんがっこう} " +
+"質問票{しつもんひょう} 質問{しつもん} 不利{ふり} 結果{けっか} 医師{いし} 保健師{ほけんし} 同意{どうい} 高{たか}い 面接{めんせつ} 申{もう}し込{こ}め 正直{しょうじき} 答{こた}える 大切{たいせつ} 重{おも}く 晴{は}れ 小{ちい}さな 怒{おこ}り 心配{しんぱい} 元気{げんき} 少{すこ}し 一度{いちど} 厚生労働省{こうせいろうどうしょう} 感染症{かんせんしょう} 研修{けんしゅう} 参加{さんか} 健康診断{けんこうしんだん} 朝{あさ}ごはん 台風{たいふう} 配{くば}り 始{はじ}まり 説明{せつめい} " +
+"日{にち} 人{ひと} 見{み} 前{まえ} 先{さき} 国{くに} 紙{かみ} 量{りょう} 割{わり} 語{ご} 声{こえ} 文{ぶん} 体{からだ} 水{みず} 口{くち} 熱{ねつ} 脈{みゃく} 傷{きず} 薬{くすり} 夜{よる} 家{いえ} 次{つぎ} 足{あし} 手{て} 約{やく}").split(" ");
+</script>
+<script>
+const KEY = "tonari-note-v2";
+const PRESETS = { early: ["早番", "07:00", "16:00", 60], day: ["日勤", "09:00", "18:00", 60], late: ["遅番", "11:00", "20:00", 60], night: ["夜勤", "16:30", "09:30", 120] };
+const R = { tab: "home", sub: null, filter: "all", q: "", scene: "all", rec: { type: "meal" }, confirm: false, preset: "day" };
+
+/* ---------- Dates and working-hours rules ---------- */
+const pad = n => String(n).padStart(2, "0");
+const toIso = d => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+const fromIso = s => new Date(s + "T00:00:00Z");
+const addDays = (iso, n) => { const d = fromIso(iso); d.setUTCDate(d.getUTCDate() + n); return toIso(d); };
+const diffDays = (a, b) => Math.round((fromIso(b) - fromIso(a)) / 864e5);
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const md = iso => iso ? `${+iso.slice(5, 7)}/${+iso.slice(8)}` : "";
+const toMin = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+
+// A shift crossing midnight counts on both dates; the break is shared in proportion.
+function shiftParts(s) {
+  const a = toMin(s.start); let b = toMin(s.end);
+  if (b <= a) b += 1440;
+  const total = b - a, work = Math.max(0, total - (s.brk || 0));
+  if (b <= 1440) return [[s.date, work / 60]];
+  const first = (1440 - a) / total * work;
+  return [[s.date, first / 60], [addDays(s.date, 1), (work - first) / 60]];
+}
+function dailyHours(shifts) {
+  const map = {};
+  for (const s of shifts) for (const [d, h] of shiftParts(s)) map[d] = (map[d] || 0) + h;
+  return map;
+}
+const inHoliday = (iso, hols) => hols.some(h => h.from && h.to && h.from <= iso && iso <= h.to);
+
+// Checks all seven 7-day windows containing `iso`. Any term-time day in a window keeps the 28h limit.
+function windowStats(iso, daily, hols) {
+  let worst = null, left = Infinity;
+  for (let off = -6; off <= 0; off++) {
+    const start = addDays(iso, off);
+    let sum = 0, allHol = true;
+    for (let i = 0; i < 7; i++) {
+      const d = addDays(start, i);
+      sum += daily[d] || 0;
+      if (!inHoliday(d, hols)) allHol = false;
+    }
+    const limit = allHol ? 40 : 28, ratio = sum / limit;
+    left = Math.min(left, limit - sum);
+    if (!worst || ratio > worst.ratio) worst = { sum, limit, ratio, start };
+  }
+  return { ...worst, left: Math.max(0, left) };
+}
+const levelOf = w => w.sum > w.limit ? "bad" : w.sum > w.limit * 6 / 7 ? "warn" : "ok";
+// Finds the first breach in the coming fortnight so a planned shift is flagged before it happens.
+function nextBreach(daily, hols, from) {
+  for (let i = 0; i < 14; i++) {
+    const d = addDays(from, i), w = windowStats(d, daily, hols);
+    if (w.sum > w.limit) return { ...w, date: d };
+    if (inHoliday(d, hols) && (daily[d] || 0) > 8) return { sum: daily[d], limit: 8, date: d, start: d };
+  }
+  return null;
+}
+const hoursSummary = () => {
+  const daily = dailyHours(S.shifts), w = windowStats(today(), daily, S.holidays);
+  return { daily, w, level: levelOf(w), breach: nextBreach(daily, S.holidays, today()) };
+};
+const cardLevel = days => days === null ? "none" : days <= 30 ? "bad" : days <= 90 ? "warn" : "ok";
+const cardDays = () => S.card ? diffDays(today(), S.card) : null;
+
+/* ---------- State ---------- */
+function seed(lang) {
+  const t = today(), at = n => addDays(t, n);
+  return {
+    sample: true, lang: lang || "easy", role: "student", furi: true,
+    shifts: [
+      { id: 1, date: at(-6), start: "09:00", end: "18:00", brk: 60, place: "care" },
+      { id: 2, date: at(-4), start: "07:00", end: "16:00", brk: 60, place: "care" },
+      { id: 3, date: at(-2), start: "11:00", end: "20:00", brk: 60, place: "care" },
+      { id: 4, date: at(-1), start: "17:00", end: "20:00", brk: 0, place: "other" },
+      { id: 5, date: at(5), start: "16:30", end: "09:30", brk: 120, place: "care" }
+    ],
+    holidays: [{ from: at(50), to: at(62) }],
+    card: at(75),
+    share: { hours: true, card: true, tax: true },
+    done: { addr: true, nhi: true },
+    notices: [{ id: 1, k: "shift", date: t, read: false }],
+    facility: { nurse: "内線 201", leader: "内線 205", taxDue: at(8) },
+    extraDialects: [],
+    nencho: { got: true }
+  };
+}
+// Fills fields that may be missing in saved data so it keeps working.
+function migrate(s) {
+  s.nencho = s.nencho || {};
+  s.share = s.share || {};
+  if (s.share.tax === undefined) s.share.tax = true;
+  if (s.facility.taxDue === undefined) s.facility.taxDue = "";
+  if (!TN.LANGS.some(l => l.c === s.lang)) s.lang = "easy";
+  return s;
+}
+function load() {
+  try { const raw = localStorage.getItem(KEY); if (raw) return JSON.parse(raw); } catch (e) { /* storage blocked */ }
+  return seed();
+}
+function persist() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage blocked */ } }
+Object.assign(TN.U, TN.UX);
+let S = migrate(load());
+const taxDays = () => S.facility.taxDue ? diffDays(today(), S.facility.taxDue) : null;
+// Year-end adjustment runs roughly November to January.
+const taxSeason = () => [11, 12, 1].includes(+today().slice(5, 7));
+
+/* ---------- Text helpers ---------- */
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// Both Japanese modes read column 0 of every translated array.
+const COL = { ja: 0, easy: 0, en: 1, my: 2, bn: 3, ne: 4 };
+const li = () => COL[S.lang] || 0;
+const isJa = () => S.lang === "ja" || S.lang === "easy";
+const isEasy = () => S.lang === "easy";
+const furiOn = () => isEasy() || (!isJa() && S.furi);
+const tr = a => a[li()] || a[0];
+const u = k => tr(TN.U[k]);
+const plain = s => s.replace(/\{[^}]*\}/g, "");
+const rubyHtml = s => s.replace(/([0-9一-鿿々]+)\{([^}]+)\}/g, "<ruby>$1<rt>$2</rt></ruby>");
+const ruby = s => furiOn() ? rubyHtml(esc(s)) : esc(plain(s));
+const jaLine = (s, sub) => `<p class="jp">${ruby(s)}</p>${!isJa() && sub ? `<p class="tr">${esc(sub)}</p>` : ""}`;
+const fmtH = h => (Math.round(h * 100) / 100).toString();
+const canSpeak = "speechSynthesis" in window;
+const speakBtn = text => canSpeak ? `<button class="btn quiet mini" data-a="speak" data-v="${esc(plain(text))}">${esc(u("listen"))}</button>` : "";
+const statusLabel = lv => u({ ok: "statusOk", warn: "statusWarn", bad: "statusOver" }[lv]);
+const backBtn = () => `<button class="back" data-a="go" data-v="${R.tab}">← ${esc(u(R.tab))}</button>`;
+
+/* Easy Japanese: adds furigana to every kanji word listed in TN.YOMI, after each render. */
+let YMAP = null, YRE = null;
+const NO_YOMI = { RUBY: 1, RT: 1, OPTION: 1, SELECT: 1, TEXTAREA: 1, SCRIPT: 1 };
+function annotate(root) {
+  if (!root || !isEasy() || S.role === "staff") return;
+  if (!YMAP) {
+    YMAP = {};
+    for (const e of TN.YOMI) YMAP[plain(e)] = e;
+    const keys = Object.keys(YMAP).sort((a, b) => b.length - a.length);
+    YRE = new RegExp(keys.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"), "g");
+  }
+  if (!TN.YOMI.length) return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes = [];
+  while (walker.nextNode()) {
+    const n = walker.currentNode;
+    if (!/[一-鿿]/.test(n.nodeValue)) continue;
+    let p = n.parentNode, skip = false;
+    while (p && p !== root.parentNode) { if (NO_YOMI[p.nodeName]) { skip = true; break; } p = p.parentNode; }
+    if (!skip) nodes.push(n);
+  }
+  for (const n of nodes) {
+    const box = document.createElement("span");
+    box.innerHTML = esc(n.nodeValue).replace(YRE, m => rubyHtml(YMAP[m]));
+    n.replaceWith(...box.childNodes);
+  }
+}
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.hidden = false;
+  clearTimeout(toast.t); toast.t = setTimeout(() => { el.hidden = true; }, 2000);
+}
+function copyText(text) {
+  const done = () => toast(u("copied"));
+  try { navigator.clipboard.writeText(text).then(done, () => {}); } catch (e) { /* select the text by hand instead */ }
+}
+
+/* ---------- Student screens ---------- */
+function sampleBanner() {
+  if (!S.sample) return "";
+  return `<div class="banner"><span>${esc(u("sample"))}</span>${R.confirm
+    ? `<span class="row"><button class="btn mini" data-a="clear">${esc(u("confirmClear"))}</button><button class="btn quiet mini" data-a="confirm" data-v="0">${esc(u("cancel"))}</button></span>`
+    : `<button class="btn quiet mini" data-a="confirm" data-v="1">${esc(u("clearSample"))}</button>`}</div>`;
+}
+function hoursPanel() {
+  const { daily, w, level, breach } = hoursSummary();
+  const t = today(), pct = Math.min(100, w.sum / w.limit * 100);
+  const cells = Array.from({ length: 14 }, (_, i) => {
+    const d = addDays(t, i - 6), h = daily[d] || 0;
+    const cls = ["day", d === t ? "today" : "", d < t ? "past" : "", inHoliday(d, S.holidays) ? "hol" : ""].join(" ");
+    return `<div class="${cls}" title="${md(d)} ${fmtH(h)}h"><div class="bar"><i style="height:${Math.min(100, h / 16 * 100)}%"></i></div><span>${+d.slice(8)}</span></div>`;
+  }).join("");
+  return `<section class="panel">
+    <div class="row between"><h2>${esc(u("hours"))}</h2><span class="pill ${level}">${esc(statusLabel(level))}</span></div>
+    <div><p class="muted">${esc(u("hoursBusiest"))} (${md(w.start)}〜${md(addDays(w.start, 6))})</p>
+    <p class="big">${fmtH(w.sum)} <small>/ ${w.limit}h</small></p></div>
+    <div class="meter" role="img" aria-label="${fmtH(w.sum)} / ${w.limit}"><i class="${level}" style="width:${pct}%"></i></div>
+    <p class="muted">${esc(u("hoursLeft"))}: <strong>${fmtH(w.left)}h</strong></p>
+    <div class="sheet">${cells}</div>
+    ${breach ? `<p class="pill bad">${md(breach.date)} : ${fmtH(breach.sum)} / ${breach.limit}h</p>` : ""}
+  </section>`;
+}
+function viewHome() {
+  const unread = S.notices.filter(n => !n.read);
+  const days = cardDays(), cl = cardLevel(days);
+  const notes = unread.length ? unread.map(n => {
+    const tpl = TN.NOTICES.find(x => x.k === n.k);
+    return `<div class="item">${tpl ? jaLine(tpl.t[0], tr(tpl.t)) : `<p class="jp">${esc(n.text)}</p>`}
+      <div class="row"><span class="muted small">${md(n.date)}</span>${speakBtn(tpl ? tpl.t[0] : n.text)}<button class="btn mini" data-a="readNotice" data-v="${n.id}">${esc(u("gotIt"))}</button></div></div>`;
+  }).join("") : `<p class="muted">${esc(u("noNotice"))}</p>`;
+  return `${sampleBanner()}
+    <button class="sos" data-a="sub" data-v="work:emergency"><strong>${esc(u("emergency"))}</strong>${esc(u("emergencySub"))}</button>
+    <section class="panel"><h2>${esc(u("notices"))}</h2>${notes}</section>
+    ${hoursPanel()}
+    <div class="hub">
+      ${taxSeason() ? nenchoHub() : ""}
+      <button data-a="sub" data-v="life:card"><span class="row between"><strong>${esc(u("card"))}</strong>${days === null ? "" : `<span class="pill ${cl}">${esc(u("daysLeft"))} ${days} ${esc(u("days"))}</span>`}</span></button>
+      <button data-a="sub" data-v="work:words"><strong>${esc(u("words"))}</strong><span class="muted">${esc(u("wordsSub"))}</span></button>
+      <button data-a="sub" data-v="work:record"><strong>${esc(u("record"))}</strong><span class="muted">${esc(u("recordSub"))}</span></button>
+    </div>`;
+}
+function viewWork() {
+  const sub = { words: viewWords, phrases: viewPhrases, record: viewRecord, dialect: viewDialect, emergency: viewEmergency, care: viewCare }[R.sub];
+  if (sub) return sub();
+  const hub = [["emergency", "emergency", "emergencySub"], ["words", "words", "wordsSub"], ["phrases", "phrases", "phrasesSub"], ["record", "record", "recordSub"], ["dialect", "dialect", "dialectSub"], ["care", "careLife", "careLifeSub"]];
+  return `<h2>${esc(u("work"))}</h2><div class="hub">${hub.map(([k, t, s]) => `<button data-a="sub" data-v="work:${k}"><strong>${esc(u(t))}</strong><span class="muted">${esc(u(s))}</span></button>`).join("")}</div>`;
+}
+// Word rows: [term, easy Japanese, en, my, bn, ne, category].
+function wordList() {
+  const q = R.q.trim().toLowerCase();
+  const rows = TN.WORDS.filter(w => (R.filter === "all" || w[6] === R.filter) && (!q || w.slice(0, 6).join(" ").toLowerCase().includes(q)));
+  if (!rows.length) return `<p class="muted">${esc(u("noResult"))}</p>`;
+  return rows.map(w => `<div class="item"><div class="row between"><p class="jp">${ruby(w[0])}</p>${speakBtn(w[0])}</div>
+    <p>${ruby(w[1])}</p>${!isJa() ? `<p class="tr">${esc(w[li() + 1])}</p>` : ""}</div>`).join("");
+}
+function viewWords() {
+  const chips = [["all", "ALL"], ...Object.keys(TN.WORDCATS).map(k => [k, tr(TN.WORDCATS[k])])];
+  return `${backBtn()}<h2>${esc(u("words"))}</h2>
+    <input type="search" id="wordSearch" aria-label="${esc(u("search"))}" placeholder="${esc(u("search"))}" value="${esc(R.q)}">
+    <div class="tabs-row">${chips.map(([k, n]) => `<button class="chip" aria-pressed="${R.filter === k}" data-a="filter" data-v="${k}">${esc(n)}</button>`).join("")}</div>
+    <section class="panel" id="wordList">${wordList()}</section>`;
+}
+function viewPhrases() {
+  const chips = [["all", "ALL"], ...Object.keys(TN.SCENES).map(k => [k, tr(TN.SCENES[k])])];
+  const rows = TN.PHRASES.filter(p => R.scene === "all" || p[5] === R.scene);
+  return `${backBtn()}<h2>${esc(u("phrases"))}</h2>
+    <div class="tabs-row">${chips.map(([k, n]) => `<button class="chip" aria-pressed="${R.scene === k}" data-a="scene" data-v="${k}">${esc(n)}</button>`).join("")}</div>
+    <section class="panel">${rows.map(p => `<div class="item">${jaLine(p[0], tr(p))}<div>${speakBtn(p[0])}</div></div>`).join("")}</section>`;
+}
+function viewDialect() {
+  const base = TN.DIALECTS.map(d => `<div class="item"><div class="row between"><p class="jp">${esc(d[0])}</p><span class="muted small">${ruby(d[1])}</span></div>
+    <p>${esc(d[2])}</p>${!isJa() ? `<p class="tr">${esc(d[li() + 2])}</p>` : ""}</div>`).join("");
+  const extra = S.extraDialects.map(d => `<div class="item"><div class="row between"><p class="jp">${esc(d.word)}</p><span class="pill none">施設</span></div><p>${esc(d.mean)}</p></div>`).join("");
+  return `${backBtn()}<h2>${esc(u("dialect"))}</h2><section class="panel">${extra}${base}</section>`;
+}
+function viewEmergency() {
+  const f = S.facility;
+  return `${backBtn()}<h2>${esc(u("emergency"))}</h2>
+    <section class="panel"><h3>${esc(u("contacts"))}</h3>
+      <p>${ruby("看護師{かんごし}")}: <span class="tel">${esc(f.nurse)}</span></p>
+      <p>${ruby("リーダー")}: <span class="tel">${esc(f.leader)}</span></p>
+      <p class="muted small">${esc(u("facilityRule"))}</p></section>
+    <section class="panel">${TN.EMERGENCY.map(e => `<details><summary>${esc(tr(e.t))}</summary><div class="panel" style="border:0;padding:8px 0">
+      <ol class="steps">${e.s.map(s => `<li>${esc(s[0])}${!isJa() ? `<br><span class="tr">${esc(tr(s))}</span>` : ""}</li>`).join("")}</ol>
+      <div class="say"><p class="small">${esc(u("say"))}</p><p class="jp">${ruby(e.say)}</p></div><div>${speakBtn(e.say)}</div>
+    </div></details>`).join("")}</section>`;
+}
+function viewCare() {
+  return `${backBtn()}<h2>${esc(u("careLife"))}</h2>
+    <section class="panel">${TN.CAREQ.map(c => `<details><summary>${esc(tr(c.t))}</summary><p>${esc(c.a[0])}</p>${!isJa() ? `<p class="tr">${esc(tr(c.a))}</p>` : ""}</details>`).join("")}</section>`;
+}
+/* Record maker: builds care-record style Japanese from selections. */
+const REC_DEFAULT = { time: "12:30", meal: "昼食", main: "8", side: "7", water: "200", choke: false, kind: "排尿", amount: "中等量", state: "穏やかに過ごされている", where: "居室", inj: "なし", report: "看護師" };
+function recText(r) {
+  const v = { ...REC_DEFAULT, ...r };
+  if (v.type === "meal") return `${v.time} ${v.meal}。主食${v.main}割、副食${v.side}割摂取。水分${v.water}ml。ムセ${v.choke ? "あり" : "なし"}。`;
+  if (v.type === "toilet") return `${v.time} ${v.kind}あり。量は${v.amount}。`;
+  if (v.type === "mood") return `${v.time} ${v.state}。`;
+  return `${v.time} ${v.where}の床に座っている（または倒れている）ところを発見。外傷${v.inj}。すぐ${v.report}へ報告。`;
+}
+const opt = (key, list, label) => `<label class="f">${esc(label)}<select data-rec="${key}" id="rec-${key}">${list.map(x => `<option ${({ ...REC_DEFAULT, ...R.rec })[key] === x ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></label>`;
+function viewRecord() {
+  const r = { ...REC_DEFAULT, ...R.rec }, wari = ["10", "9", "8", "7", "6", "5", "4", "3", "2", "1", "0"];
+  const types = [["meal", "recMeal"], ["toilet", "recToilet"], ["mood", "recMood"], ["fall", "recFall"]];
+  const time = `<label class="f">${esc(u("time"))}<input type="time" id="rec-time" data-rec="time" value="${r.time}"></label>`;
+  const fields = {
+    meal: () => `${time}${opt("meal", ["朝食", "昼食", "夕食", "おやつ"], u("mealType"))}${opt("main", wari, u("mainDish"))}${opt("side", wari, u("sideDish"))}
+      <label class="f">${esc(u("water"))}<input type="number" id="rec-water" data-rec="water" min="0" step="50" value="${esc(r.water)}"></label>
+      <label class="check"><input type="checkbox" id="rec-choke" data-rec="choke" ${r.choke ? "checked" : ""}>${esc(u("choke"))}</label>`,
+    toilet: () => `${time}${opt("kind", ["排尿", "排便"], u("kind"))}${opt("amount", ["少量", "中等量", "多量"], u("amount"))}`,
+    mood: () => `${time}${opt("state", ["穏やかに過ごされている", "傾眠が見られる", "落ち着かない様子が見られる", "食事を拒否される"], u("state"))}`,
+    fall: () => `${time}${opt("where", ["居室", "トイレ", "廊下", "食堂", "浴室"], u("placeWhere"))}${opt("inj", ["なし", "あり"], u("injury"))}${opt("report", ["看護師", "リーダー"], u("reportTo"))}`
+  }[r.type]();
+  return `${backBtn()}<h2>${esc(u("record"))}</h2>
+    <div class="tabs-row">${types.map(([k, t]) => `<button class="chip" aria-pressed="${r.type === k}" data-a="recType" data-v="${k}">${esc(u(t))}</button>`).join("")}</div>
+    <section class="panel"><div class="grid2">${fields}</div>
+      <div><p class="muted small">${esc(u("result"))}</p><p class="output" id="recOut">${esc(recText(r))}</p></div>
+      <div><button class="btn" data-a="copyRec">${esc(u("copy"))}</button></div>
+      <p class="muted small">${esc(u("factTip"))}<br>${esc(u("privacyTip"))}</p></section>`;
+}
+function viewLife() {
+  if (R.sub === "hours") return viewHours();
+  if (R.sub === "card") return viewCard();
+  if (R.sub === "nencho") return viewNencho();
+  if (R.sub === "stress") return viewStress();
+  const days = cardDays(), { level } = hoursSummary();
+  const doneN = TN.PROCS.filter(p => S.done[p.k]).length;
+  return `<h2>${esc(u("life"))}</h2>
+    <div class="hub">
+      ${nenchoHub()}
+      <button data-a="sub" data-v="life:stress"><strong>${esc(u("stress"))}</strong><span class="muted">${esc(u("stressSub"))}</span></button>
+      <button data-a="sub" data-v="life:hours"><span class="row between"><strong>${esc(u("hours"))}</strong><span class="pill ${level}">${esc(statusLabel(level))}</span></span></button>
+      <button data-a="sub" data-v="life:card"><span class="row between"><strong>${esc(u("card"))}</strong>${days === null ? "" : `<span class="pill ${cardLevel(days)}">${esc(u("daysLeft"))} ${days} ${esc(u("days"))}</span>`}</span></button>
+    </div>
+    <section class="panel"><div class="row between"><h2>${esc(u("procedures"))}</h2><span class="pill none">${doneN} / ${TN.PROCS.length}</span></div>
+      ${TN.PROCS.map(p => `<div class="item"><label class="check"><input type="checkbox" id="proc-${p.k}" data-proc="${p.k}" ${S.done[p.k] ? "checked" : ""}><strong>${esc(tr(p.t))}</strong></label>
+        <p class="small">${esc(p.a[0])}</p>${!isJa() ? `<p class="tr small">${esc(tr(p.a))}</p>` : ""}</div>`).join("")}
+      <p class="muted small">${esc(u("localNote"))}</p></section>
+    <section class="panel"><h2>${esc(u("dailyLife"))}</h2>
+      ${TN.LIFE.map(l => `<details><summary>${esc(tr(l.t))}</summary><p>${esc(l.a[0])}</p>${!isJa() ? `<p class="tr">${esc(tr(l.a))}</p>` : ""}</details>`).join("")}</section>
+    <section class="panel"><h2>${esc(u("share"))}</h2>
+      ${[["hours", "shareHours"], ["card", "shareCard"], ["tax", "shareTax"]].map(([k, l]) => `<label class="check"><input type="checkbox" id="share-${k}" data-share="${k}" ${S.share[k] ? "checked" : ""}>${esc(u(l))}</label>`).join("")}
+    </section>`;
+}
+function viewHours() {
+  const p = PRESETS[R.preset];
+  const sorted = [...S.shifts].sort((a, b) => b.date.localeCompare(a.date));
+  return `${backBtn()}${hoursPanel()}
+    <section class="panel"><p class="small">${esc(u("hoursRule"))}</p><p class="muted small">${esc(u("hoursNote"))}</p></section>
+    <section class="panel"><h2>${esc(u("addShift"))}</h2>
+      <div class="tabs-row">${Object.keys(PRESETS).map(k => `<button class="chip" aria-pressed="${R.preset === k}" data-a="preset" data-v="${k}">${PRESETS[k][0]}</button>`).join("")}</div>
+      <div class="grid2">
+        <label class="f">${esc(u("date"))}<input type="date" id="sDate" value="${today()}"></label>
+        <label class="f">${esc(u("place"))}<select id="sPlace"><option value="care">${esc(u("placeCare"))}</option><option value="other">${esc(u("placeOther"))}</option></select></label>
+        <label class="f">${esc(u("start"))}<input type="time" id="sStart" value="${p[1]}"></label>
+        <label class="f">${esc(u("end"))}<input type="time" id="sEnd" value="${p[2]}"></label>
+        <label class="f">${esc(u("breakMin"))}<input type="number" id="sBreak" min="0" step="15" value="${p[3]}"></label>
+      </div><div><button class="btn" data-a="addShift">${esc(u("save"))}</button></div></section>
+    <section class="panel"><h2>${esc(u("recentShifts"))}</h2>
+      ${sorted.map(s => `<div class="item"><div class="row between"><span>${md(s.date)} ${s.start}〜${s.end} <span class="muted small">(${esc(u(s.place === "other" ? "placeOther" : "placeCare"))})</span></span>
+        <button class="btn quiet mini" data-a="delShift" data-v="${s.id}">${esc(u("remove"))}</button></div></div>`).join("")}</section>
+    <section class="panel"><h2>${esc(u("holiday"))}</h2><p class="muted small">${esc(u("holidayHelp"))}</p>
+      ${S.holidays.map((h, i) => `<div class="row between"><span>${md(h.from)}〜${md(h.to)}</span><button class="btn quiet mini" data-a="delHol" data-v="${i}">${esc(u("remove"))}</button></div>`).join("")}
+      <div class="grid2"><label class="f">${esc(u("from"))}<input type="date" id="hFrom"></label><label class="f">${esc(u("to"))}<input type="date" id="hTo"></label></div>
+      <div><button class="btn ghost" data-a="addHol">${esc(u("save"))}</button></div></section>`;
+}
+function viewCard() {
+  const days = cardDays(), cl = cardLevel(days);
+  return `${backBtn()}<section class="panel"><h2>${esc(u("card"))}</h2>
+    <label class="f">${esc(u("cardExpiry"))}<input type="date" id="cardDate" value="${esc(S.card || "")}"></label>
+    ${days === null ? "" : `<p class="big">${days} <small>${esc(u("days"))}</small></p><p><span class="pill ${cl}">${esc(u("daysLeft"))} ${days} ${esc(u("days"))}</span></p>`}
+    <p class="small">${esc(u("cardTip"))}</p></section>`;
+}
+function nenchoPill() {
+  if (S.nencho.submitted) return `<span class="pill ok">${esc(u("submitted"))}</span>`;
+  const d = taxDays();
+  const lv = d === null ? "none" : d <= 3 ? "bad" : "warn";
+  return `<span class="pill ${lv}">${esc(u("notSubmitted"))}${d === null ? "" : ` ・ ${esc(u("daysLeft"))} ${Math.max(0, d)} ${esc(u("days"))}`}</span>`;
+}
+const nenchoHub = () => `<button data-a="sub" data-v="life:nencho"><span class="row between"><strong>${esc(u("nencho"))}</strong>${nenchoPill()}</span><span class="muted">${esc(u("nenchoSub"))}</span></button>`;
+const both = a => `<p>${esc(a[0])}</p>${!isJa() ? `<p class="tr">${esc(tr(a))}</p>` : ""}`;
+function viewNencho() {
+  const d = taxDays();
+  return `${backBtn()}<section class="panel"><div class="row between"><h2>${esc(u("nencho"))}</h2>${nenchoPill()}</div>
+      <p class="muted">${esc(u("deadline"))}: ${d === null ? esc(u("noDeadline")) : `<strong>${md(S.facility.taxDue)}</strong>`}</p>
+      ${both(TN.U.nenchoWhat)}</section>
+    <section class="panel"><h2>${esc(u("forms"))}</h2>
+      ${TN.TAXFORMS.map(f => `<div class="item"><h3 lang="ja">${esc(f.n)}</h3>${both(f.d)}</div>`).join("")}
+      <p class="small"><a href="https://www.nta.go.jp/users/gensen/nencho/shinkokusyo/gaikokugo.htm" target="_blank" rel="noopener">${esc(u("officialForms"))}</a> <span class="muted">（英語・中国語など）</span></p></section>
+    <section class="panel"><h2>${esc(u("checklist"))}</h2>
+      ${[...TN.NENCHO_CHECK, { k: "submitted", t: TN.U.submitted }].map(c => `<label class="check"><input type="checkbox" id="nc-${c.k}" data-nencho="${c.k}" ${S.nencho[c.k] ? "checked" : ""}>${esc(tr(c.t))}</label>`).join("")}
+      <p class="muted small">${esc(u("nenchoAsk"))}</p></section>
+    <section class="panel"><details><summary>${esc(u("abroad"))}</summary>${TN.ABROAD.map(both).join("")}</details>
+      <details><summary>${esc(u("treaty"))}</summary>${both(TN.TREATY)}</details></section>`;
+}
+function viewStress() {
+  return `${backBtn()}<section class="panel"><h2>${esc(u("stress"))}</h2>
+      ${TN.STRESS.map(s => `<div class="item">${both(s)}</div>`).join("")}</section>
+    <section class="panel"><h2>${esc(u("stressWords"))}</h2>
+      ${TN.STRESSWORDS.map(w => `<div class="item"><p class="jp">${ruby(w[0])}</p><p>${ruby(w[1])}</p>${!isJa() ? `<p class="tr">${esc(w[li() + 1])}</p>` : ""}</div>`).join("")}</section>
+    <section class="panel"><h3><a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/index_00022.html" target="_blank" rel="noopener">${esc(u("officialForms"))}</a></h3>
+      <p class="muted small">中国語・ネパール語・ミャンマー語・インドネシア語・英語など（厚生労働省）</p>
+      ${S.lang === "bn" ? `<p class="pill warn" style="white-space:normal">${esc(u("noBnForm"))}</p>` : ""}</section>`;
+}
+
+/* ---------- Staff screens (always Japanese) ---------- */
+const OTHER_STUDENTS = [
+  { name: "見本 留学生A（ネパール語）", hours: 19, limit: 28, card: 210, tax: true },
+  { name: "見本 留学生B（ミャンマー語）", hours: 29.5, limit: 28, card: 24, tax: false }
+];
+function staffRows() {
+  const { w } = hoursSummary(), days = cardDays();
+  const me = { name: "この端末の留学生", hours: S.share.hours ? w.sum : null, limit: w.limit, card: S.share.card ? days : null, tax: S.share.tax ? !!S.nencho.submitted : null };
+  return [me, ...(S.sample ? OTHER_STUDENTS : [])];
+}
+const rowLevel = r => r.hours === null ? "none" : levelOf({ sum: r.hours, limit: r.limit });
+function viewStaffHome() {
+  const rows = staffRows();
+  const td = taxDays(), taxSoon = td !== null && td <= 14;
+  const alerts = rows.filter(r => rowLevel(r) === "bad" || (r.card !== null && r.card <= 90) || (taxSoon && r.tax === false));
+  return `${S.sample ? `<div class="banner"><span>見本のデータを表示しています。留学生A・Bは架空です。</span></div>` : ""}
+    <h2>見守り</h2>
+    <section class="panel"><h3>今すぐ確認すること</h3>
+      ${alerts.map(r => `<div class="item"><strong>${esc(r.name)}</strong><p class="small">
+        ${rowLevel(r) === "bad" ? `<span class="pill bad">週${r.limit}時間を超過 ${fmtH(r.hours)}h</span> ` : ""}
+        ${r.card !== null && r.card <= 90 ? `<span class="pill ${cardLevel(r.card)}">在留期限まで${r.card}日</span> ` : ""}
+        ${taxSoon && r.tax === false ? `<span class="pill ${td <= 3 ? "bad" : "warn"}">年末調整 未提出（期限まで${Math.max(0, td)}日）</span>` : ""}</p></div>`).join("") || `<p class="muted">該当者はいません。</p>`}
+    </section>
+    <section class="panel"><h3>留学生一覧</h3><div class="scroll"><table>
+      <thead><tr><th>名前</th><th>7日間の勤務</th><th>在留期限</th><th>年末調整</th></tr></thead>
+      <tbody>${rows.map(r => `<tr><td>${esc(r.name)}</td>
+        <td>${r.hours === null ? `<span class="pill none">非公開</span>` : `<span class="pill ${rowLevel(r)}">${fmtH(r.hours)} / ${r.limit}h</span>`}</td>
+        <td>${r.card === null ? `<span class="pill none">非公開</span>` : `あと${r.card}日`}</td>
+        <td>${r.tax === null ? `<span class="pill none">非公開</span>` : r.tax ? `<span class="pill ok">提出済</span>` : `<span class="pill warn">未提出</span>`}</td></tr>`).join("")}</tbody>
+    </table></div><p class="muted small">本人が公開を選んだ項目だけが表示されます。年末調整は本人のチェックをもとに表示しています。ストレスチェックの受検状況と結果は扱いません。</p></section>`;
+}
+function viewStaffNotice() {
+  return `<h2>お知らせを送る</h2>
+    <section class="panel"><h3>翻訳済みの定型文</h3>
+      ${TN.NOTICES.map(n => `<div class="item"><p>${esc(n.t[0])}</p><div><button class="btn mini" data-a="sendTpl" data-v="${n.k}">6つの言葉で送る</button></div></div>`).join("")}</section>
+    <section class="panel"><h3>自由に書く</h3><p class="muted small">翻訳されないので、短く、やさしい日本語で書いてください。</p>
+      <label class="f">本文<textarea id="freeNotice"></textarea></label>
+      <div><button class="btn" data-a="sendFree">送る</button></div></section>
+    <section class="panel"><h3>送信済み</h3>
+      ${[...S.notices].reverse().map(n => { const t = TN.NOTICES.find(x => x.k === n.k); return `<div class="item"><div class="row between"><span>${esc(t ? t.t[0] : n.text)}</span><span class="pill ${n.read ? "ok" : "none"}">${n.read ? "既読" : "未読"}</span></div></div>`; }).join("") || `<p class="muted">まだありません。</p>`}</section>`;
+}
+function viewStaffSetup() {
+  const f = S.facility;
+  return `<h2>施設の設定</h2>
+    <section class="panel"><h3>緊急連絡先</h3><p class="muted small">留学生の緊急カードに表示されます。</p>
+      <div class="grid2"><label class="f">看護師<input type="text" id="fNurse" value="${esc(f.nurse)}"></label>
+      <label class="f">リーダー<input type="text" id="fLeader" value="${esc(f.leader)}"></label></div>
+      <div><button class="btn" data-a="saveFacility">保存</button></div></section>
+    <section class="panel"><h3>年末調整の提出期限</h3><p class="muted small">留学生の年末調整ページと、見守りの未提出アラートに使います。</p>
+      <label class="f">期限<input type="date" id="fTaxDue" value="${esc(f.taxDue)}"></label>
+      <div><button class="btn" data-a="saveTaxDue">保存</button></div></section>
+    <section class="panel"><h3>この地域の方言を追加</h3>
+      <div class="grid2"><label class="f">方言<input type="text" id="dWord"></label><label class="f">意味（やさしい日本語）<input type="text" id="dMean"></label></div>
+      <div><button class="btn" data-a="addDialect">追加</button></div>
+      ${S.extraDialects.map((d, i) => `<div class="row between"><span>${esc(d.word)}：${esc(d.mean)}</span><button class="btn quiet mini" data-a="delDialect" data-v="${i}">削除</button></div>`).join("")}</section>
+    <section class="panel"><h3>試作版のデータ</h3><p class="muted small">データはこの端末の中だけにあります。留学生画面と職員画面は、右上の切り替えで確認できます。</p>
+      <div><button class="btn quiet" data-a="reseed">見本データに戻す</button></div></section>`;
+}
+
+/* ---------- Shell ---------- */
+function render() {
+  const lang = TN.LANGS.find(l => l.c === S.lang) || TN.LANGS[0];
+  const staff = S.role === "staff";
+  document.documentElement.lang = staff ? "ja" : lang.h;
+  document.documentElement.toggleAttribute("data-easy", !staff && isEasy());
+  const top = document.getElementById("top"), nav = document.getElementById("nav"), view = document.getElementById("view");
+  top.innerHTML = `<span class="facility" lang="ja">介護老人保健施設おおやけの里</span><span class="brand">となりノート</span>
+    ${staff ? "" : `${isJa() ? "" : `<button class="chip" aria-pressed="${S.furi}" data-a="furi">ふりがな</button>`}
+    <select class="chip" id="langSel" aria-label="Language">${TN.LANGS.map(l => `<option value="${l.c}" ${l.c === S.lang ? "selected" : ""}>${l.n}</option>`).join("")}</select>`}
+    <button class="chip" data-a="role">${staff ? "留学生画面へ" : "職員画面へ"}</button>`;
+  const tabs = staff ? [["watch", "見守り"], ["notice", "お知らせ"], ["setup", "設定"]]
+    : [["home", u("home")], ["work", u("work")], ["life", u("life")]];
+  nav.innerHTML = tabs.map(([k, n]) => `<button data-a="go" data-v="${k}" ${R.tab === k ? 'aria-current="page"' : ""}>${esc(n)}</button>`).join("");
+  const views = { home: viewHome, work: viewWork, life: viewLife, watch: viewStaffHome, notice: viewStaffNotice, setup: viewStaffSetup };
+  view.innerHTML = (views[R.tab] || viewHome)();
+  annotate(top); annotate(nav); annotate(view);
+}
+const val = id => (document.getElementById(id) || {}).value || "";
+const nextId = list => list.reduce((m, x) => Math.max(m, x.id || 0), 0) + 1;
+const commit = () => { persist(); render(); };
+
+const ACT = {
+  go(v) { R.tab = v; R.sub = null; R.confirm = false; render(); scrollTo(0, 0); },
+  sub(v) { const [t, s] = v.split(":"); R.tab = t; R.sub = s; render(); scrollTo(0, 0); },
+  role() { S.role = S.role === "staff" ? "student" : "staff"; R.tab = S.role === "staff" ? "watch" : "home"; R.sub = null; commit(); },
+  furi() { S.furi = !S.furi; commit(); },
+  confirm(v) { R.confirm = v === "1"; render(); },
+  clear() { const blank = seed(S.lang); Object.assign(blank, { sample: false, shifts: [], holidays: [], card: "", done: {}, notices: [], nencho: {}, furi: S.furi }); blank.facility.taxDue = ""; S = blank; R.confirm = false; commit(); },
+  reseed() { S = seed(S.lang); S.role = "staff"; commit(); },
+  speak(v) { try { const m = new SpeechSynthesisUtterance(v); m.lang = "ja-JP"; speechSynthesis.cancel(); speechSynthesis.speak(m); } catch (e) { /* no speech on this device */ } },
+  filter(v) { R.filter = v; render(); },
+  scene(v) { R.scene = v; render(); },
+  recType(v) { R.rec.type = v; render(); },
+  copyRec() { copyText(recText(R.rec)); },
+  preset(v) { R.preset = v; render(); },
+  addShift() {
+    const date = val("sDate"), start = val("sStart"), end = val("sEnd");
+    if (!date || !start || !end) return;
+    S.shifts.push({ id: nextId(S.shifts), date, start, end, brk: +val("sBreak") || 0, place: val("sPlace") });
+    commit(); toast(u("save"));
+  },
+  delShift(v) { S.shifts = S.shifts.filter(s => s.id !== +v); commit(); },
+  addHol() { const from = val("hFrom"), to = val("hTo"); if (from && to && from <= to) { S.holidays.push({ from, to }); commit(); } },
+  delHol(v) { S.holidays.splice(+v, 1); commit(); },
+  readNotice(v) { const n = S.notices.find(x => x.id === +v); if (n) n.read = true; commit(); },
+  sendTpl(v) { S.notices.push({ id: nextId(S.notices), k: v, date: today(), read: false }); commit(); toast("送りました"); },
+  sendFree() { const text = val("freeNotice").trim(); if (text) { S.notices.push({ id: nextId(S.notices), text, date: today(), read: false }); commit(); toast("送りました"); } },
+  saveFacility() { S.facility.nurse = val("fNurse"); S.facility.leader = val("fLeader"); commit(); toast("保存しました"); },
+  saveTaxDue() { S.facility.taxDue = val("fTaxDue"); commit(); toast("保存しました"); },
+  addDialect() { const word = val("dWord").trim(), mean = val("dMean").trim(); if (word && mean) { S.extraDialects.push({ word, mean }); commit(); } },
+  delDialect(v) { S.extraDialects.splice(+v, 1); commit(); }
+};
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-a]");
+  if (el && ACT[el.dataset.a]) ACT[el.dataset.a](el.dataset.v);
+});
+document.addEventListener("input", e => {
+  const t = e.target;
+  if (t.id === "wordSearch") { R.q = t.value; const box = document.getElementById("wordList"); box.innerHTML = wordList(); annotate(box); }
+  if (t.dataset.rec) { R.rec[t.dataset.rec] = t.type === "checkbox" ? t.checked : t.value; const out = document.getElementById("recOut"); out.textContent = recText(R.rec); annotate(out); }
+});
+document.addEventListener("change", e => {
+  const t = e.target;
+  if (t.id === "langSel") { S.lang = t.value; commit(); }
+  if (t.id === "cardDate") { S.card = t.value; commit(); }
+  if (t.dataset.proc) { S.done[t.dataset.proc] = t.checked; commit(); }
+  if (t.dataset.share) { S.share[t.dataset.share] = t.checked; commit(); }
+  if (t.dataset.nencho) { S.nencho[t.dataset.nencho] = t.checked; commit(); }
+});
+window.TN_TEST = { shiftParts, dailyHours, windowStats, nextBreach, levelOf, recText, S: () => S, R, render, ACT };
+render();
+</script>
+</body>
+</html>
